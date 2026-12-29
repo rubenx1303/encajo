@@ -6,7 +6,7 @@ Lo mueve un flujo de [n8n](https://n8n.io) que se ejecuta solo en GitHub Actions
 
 ## Qué hace
 
-1. **Recoge** las ofertas de ocho fuentes públicas.
+1. **Recoge** las ofertas de siete portales y de las webs de 101 empresas.
 2. **Las ordena** en 24 ramas y más de cien trabajos, y quita las repetidas.
 3. **Lee cada anuncio** y separa lo que exige de lo que solo valora: títulos, carnés, idiomas, experiencia y sueldo.
 4. **Las compara** con tu perfil y con lo que ya habías visto.
@@ -22,11 +22,11 @@ En la página eliges rama, trabajo y habilidades. Las opciones salen de los prop
 | [Feina Activa](https://feinaactiva.gencat.cat) | Cataluña |
 | [Junta de Castilla y León](https://datosabiertos.jcyl.es) | Castilla y León, datos abiertos |
 | [Empleo de Murcia](https://sefapps.carm.es) | Región de Murcia |
-| Webs de empresas | 24 empresas con oferta pública de empleo |
+| Webs de empresas | 101 empresas de tiendas, hoteles, sanidad, obra, transporte o informática, y varias agencias de empleo |
 | [Himalayas](https://himalayas.app), [Jobicy](https://jobicy.com) | Trabajo en remoto |
 | [Manfred](https://www.getmanfred.com) | Informática |
 
-Los datos de EURES son de la Autoridad Laboral Europea. No se usan InfoJobs, LinkedIn, Indeed ni Tecnoempleo porque sus condiciones no permiten recoger sus anuncios de forma automática.
+Los datos de EURES son de la Autoridad Laboral Europea. No se usan InfoJobs, LinkedIn, Indeed ni Tecnoempleo porque sus condiciones no permiten recoger sus anuncios de forma automática. Las webs de empresas se leen por la lista de ofertas que ellas mismas publican, y solo si su web lo permite.
 
 ## Recibir tus avisos
 

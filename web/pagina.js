@@ -1,7 +1,7 @@
 import { RAMAS, RAMA_DE } from "./ramas.js";
 import { HABILIDADES } from "./habilidades.js";
 import { PIDE, llano, sinBarra, oficios, ramasDe, pide, sabe, anos } from "./lee.js";
-import { PERFIL, OTROS, alLado, tiene, faltan, claro, encaja, ramas, entiende, alcance, delTrabajo, busca, tiempo, dinero } from "./encaja.js";
+import { PERFIL, OTROS, alLado, tiene, faltan, claro, encaja, ramas, TODA, entiende, alcance, delTrabajo, busca, tiempo, dinero } from "./encaja.js";
 const $ = s => document.querySelector(s), el = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h.flat().filter(x => x != null && x !== "")); return e; };
 const num = n => n.toLocaleString("es-ES", { useGrouping: "always" }), MES = "ene feb mar abr may jun jul ago sep oct nov dic".split(" "), dia = f => `${+f.slice(8)} ${MES[f.slice(5, 7) - 1]}`;
 const EJEMPLO = { rama: "Hostelería y turismo", donde: "Salamanca" };
@@ -38,8 +38,8 @@ function pinta() { guarda();
   pintaTablero(A); $("#total").textContent = L.length ? `${num(L.length)} ${L.length === 1 ? "oferta" : "ofertas"}` : "No hay ofertas así";
   const resto = L.length ? 0 : busca(O, { ...p, donde: "", sueldo: 0 }).length;
   $("#guia").replaceChildren(...(L.length ? [p.donde ? `${num(L.filter(o => o.p === p.donde).length)} en ${p.donde}${lado.length ? ` y ${num(L.filter(o => lado.includes(o.p)).length)} al lado` : ""}. ` : "", el("b", { textContent: n ? `Parece que encajas en ${num(n)}. ` : "Aún no encajas en ninguna. " }), p.trabajos.length && p.palabra ? `Primero salen las que llevan «${p.palabra}» en el título.` : "Toca en los anuncios lo que tengas y se ordenan solos."] : [resto ? `Con esto mismo hay ${num(resto)} en toda España. Prueba otra provincia, menos sueldo o quita alguna habilidad.` : "Prueba con otra palabra o elige una rama."]), fuera > 0 ? ` Hay ${num(fuera)} más en catalán, inglés u otro idioma: actívalas en «Ver también».` : "");
-  let antes = -1; const orden = $("#orden").value === "encaje", TIT = [`En ${p.donde}`, "En las provincias de al lado", "En remoto, desde cualquier sitio"];
-  $("#lista").replaceChildren(...L.slice(0, ver).flatMap(o => { const c = !p.donde || o.p === p.donde ? 0 : o.p ? 1 : 2, t = p.donde && orden && c !== antes ? [el("h3", { className: "grupo", textContent: TIT[c] })] : []; antes = c; return [...t, ficha(o)]; })); $("#mas").hidden = L.length <= ver;
+  let antes = -1; const orden = $("#orden").value === "encaje", TIT = [`En ${p.donde}`, "En las provincias de al lado", "En remoto o en toda España"];
+  $("#lista").replaceChildren(...L.slice(0, ver).flatMap(o => { const c = !p.donde || o.p === p.donde ? 0 : o.p && o.p !== TODA ? 1 : 2, t = p.donde && orden && c !== antes ? [el("h3", { className: "grupo", textContent: TIT[c] })] : []; antes = c; return [...t, ficha(o)]; })); $("#mas").hidden = L.length <= ver;
   const c = junta(L, o => o.si.filter(r => !tiene(r, p)).map(r => r.split(" | ")[0])), top = Object.keys(c).filter(r => c[r] >= Math.max(L.length > 20 ? 2 : 1, L.length * .02)).sort((a, b) => c[b] - c[a]).slice(0, Math.max(4, 9 - p.tengo.length));
   $("#ayuda").textContent = p.tengo.length ? "En verde, lo tuyo. Toca para quitar o añadir." : top.length ? "Toca lo que tengas. Es lo que más piden en estas ofertas." : "Elige un trabajo y saldrá lo que más piden."; $("#tengo").replaceChildren(...[...p.tengo, ...top].map(chip)); }
 
@@ -58,7 +58,7 @@ $("#leer").onclick = () => { const t = $("#cv").value; if (t.trim().length < 20)
 
 try { O = await (await fetch("ofertas.json")).json(); } catch { $("#total").textContent = "No se han podido cargar las ofertas"; $("#guia").textContent = "Vuelve a cargar la página en un rato."; throw new Error("sin ofertas"); }
 $("#todos").append(...[...Object.keys(RAMA_DE), ...Object.keys(RAMAS)].filter((x, i, l) => l.indexOf(x) === i).map(value => el("option", { value })));
-$("#donde").append(el("option", { value: "", textContent: "Toda España" }), ...[...new Set(O.map(o => o.p))].filter(Boolean).sort((a, b) => a.localeCompare(b, "es")).map(x => el("option", { value: x, textContent: x })));
+$("#donde").append(el("option", { value: "", textContent: "Toda España" }), ...[...new Set(O.map(o => o.p))].filter(x => x && x !== TODA).sort((a, b) => a.localeCompare(b, "es")).map(x => el("option", { value: x, textContent: x })));
 $("#sueldo").append(el("option", { value: 0, textContent: "Me da igual" }), ...[1200, 1300, 1400, 1500, 1700, 2000, 2500, 3000, 4000].map(n => el("option", { value: n, textContent: `${num(n)} € al mes` })));
 const W = [...new Set(O.map(o => o.w))].filter(w => w !== "la web de la empresa"); $("#pie").textContent = `${num(O.length)} ofertas de los últimos 60 días. La más reciente es del ${dia(O[0].f)}. Fuentes: ${W.join(", ")} y webs de empresas. Origen de EURES: Autoridad Laboral Europea. Los sueldos anuales se reparten en 12 meses. Lo que piden se saca leyendo cada anuncio y puede fallar: comprueba siempre la oferta original.`;
 const movil = matchMedia("(max-width: 860px)"), pliega = () => { $("#masOp").open = !movil.matches; }; movil.onchange = pliega; pliega(); // en el móvil, las ofertas lo antes posible
