@@ -1,13 +1,9 @@
 {
  "murcia": 121,
  "eures": 50,
- "conocidas": 0,
- "nuevas": 171,
- "ejemplo": [
-  "ELECTRICISTA OFICIAL",
-  "ENVASADOR/A",
-  "MECÁNICO/A- AJUSTADOR DEL AUTOMÓVIL."
- ],
+ "conocidas": 171,
+ "nuevas": 0,
+ "ejemplo": [],
  "ids": [
   "mu142026007168",
   "mu142026006837",
