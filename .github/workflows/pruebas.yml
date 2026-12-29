@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: node --test pruebas/prueba.mjs
       - run: node codigo/montar.mjs comprueba
   avisos:
@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      PERFIL: '{"rama":"Limpieza","donde":"Madrid","tengo":["Carné B"],"anos":3}'
+      PERFIL: '{"rama":"Limpieza","tengo":["Carné B"],"anos":3}'
       TELEGRAM_TOKEN: "1:inventado"
       TELEGRAM_CHAT: "1"
       TELEGRAM_URL: http://127.0.0.1:8099
@@ -27,7 +27,7 @@ jobs:
       CORREO_SERVIDOR: 127.0.0.1
       CORREO_PUERTO: "1025"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Telegram y correo de mentira
         run: |
           nohup node pruebas/telegram_falso.mjs > /dev/null 2>&1 &

@@ -12,10 +12,11 @@
 <main class="ancho dos"><aside>
  <h2>Lo que tengo</h2><p id="ayuda"></p><div class="fila" id="tengo"></div>
  <div><label for="anos"><b>Mi experiencia</b></label><select id="anos"><option value="0">Sin experiencia</option><option value="1">Hasta 1 año</option><option value="3">De 1 a 3 años</option><option value="99">Más de 3 años</option></select></div>
+ <details class="mas-op" id="masOp" open><summary>Currículum, avisos y más opciones</summary>
  <div><details><summary>Usar mi currículum</summary><label class="oculto" for="cv">Texto de tu currículum</label><textarea id="cv" placeholder="Pega aquí el texto"></textarea><button class="lleno" type="button" id="leer">Leerlo</button><p id="leido" role="status"></p><p>No sale de tu ordenador.</p></details></div>
  <div><b>Ver también</b><label><input type="checkbox" id="remoto"> En remoto</label><label><input type="checkbox" id="media"> Media jornada</label><label><input type="checkbox" id="catalan"> Anuncios en catalán</label><label><input type="checkbox" id="ingles"> Anuncios en inglés u otro idioma</label></div>
  <div><details><summary>Recibir avisos cada mañana</summary><p>Encajo puede avisarte por Telegram y por correo. Necesitas tu propia copia del proyecto, que es gratis: las instrucciones están en GitHub.</p><button class="lleno" type="button" id="copiar">Copiar mi perfil</button><p id="copiado" role="status"></p></details></div>
- <p><button type="button" class="borrar" id="borrar">Borrar todo y empezar</button></p></aside>
+ <p><button type="button" class="borrar" id="borrar">Borrar todo y empezar</button></p></details></aside>
  <section><div class="cab"><h2 id="total" aria-live="polite"></h2><p class="orden"><label for="orden">Primero</label><select id="orden"><option value="encaje">las que mejor encajan</option><option value="sueldo">las que más pagan</option><option value="fecha">las más nuevas</option></select></p></div><p class="guia" id="guia"></p><div id="lista"></div><button class="mas" id="mas" hidden>Ver más</button></section></main>
 <footer><div class="ancho" id="pie"></div></footer>
 <script type="module" src="pagina.js"></script></body></html>

@@ -1,3 +1,79 @@
 # Encajo
 
-Prueba de n8n en GitHub Actions.
+Cada mañana junta ofertas de trabajo de toda España, lee qué pide cada una y te avisa por Telegram y por correo cuando sale una nueva en la que encajas. Sirve para cualquier trabajo: cocina, enfermería, construcción, oficina o informática.
+
+Lo mueve un flujo de [n8n](https://n8n.io) que se ejecuta solo en GitHub Actions. No hace falta servidor.
+
+## Qué hace
+
+1. **Recoge** las ofertas de ocho fuentes públicas.
+2. **Las ordena** en 24 ramas y más de cien trabajos, y quita las repetidas.
+3. **Lee cada anuncio** y separa lo que exige de lo que solo valora: títulos, carnés, idiomas, experiencia y sueldo.
+4. **Las compara** con tu perfil y con lo que ya habías visto.
+5. **Te avisa** solo de las nuevas en las que encajas. Si no hay ninguna, no molesta.
+
+En la página eliges rama, trabajo y habilidades. Las opciones salen de los propios anuncios, así que siempre hay ofertas detrás.
+
+## De dónde salen las ofertas
+
+| Fuente | Qué trae |
+| --- | --- |
+| [EURES](https://europa.eu/eures) | Oficinas de empleo de casi toda España |
+| [Feina Activa](https://feinaactiva.gencat.cat) | Cataluña |
+| [Junta de Castilla y León](https://datosabiertos.jcyl.es) | Castilla y León, datos abiertos |
+| [Empleo de Murcia](https://sefapps.carm.es) | Región de Murcia |
+| Webs de empresas | 24 empresas con oferta pública de empleo |
+| [Himalayas](https://himalayas.app), [Jobicy](https://jobicy.com) | Trabajo en remoto |
+| [Manfred](https://www.getmanfred.com) | Informática |
+
+Los datos de EURES son de la Autoridad Laboral Europea. No se usan InfoJobs, LinkedIn, Indeed ni Tecnoempleo porque sus condiciones no permiten recoger sus anuncios de forma automática.
+
+## Recibir tus avisos
+
+Necesitas tu propia copia, porque los avisos usan tu bot y tu correo.
+
+1. Haz un *fork* de este repositorio y activa las acciones en la pestaña **Actions**.
+2. En la página, elige lo que buscas y pulsa **Copiar mi perfil**, dentro de «Recibir avisos cada mañana».
+3. En tu copia, ve a **Settings → Secrets and variables → Actions** y crea estos secretos:
+
+| Secreto | Qué poner |
+| --- | --- |
+| `PERFIL` | Lo que has copiado |
+| `TELEGRAM_TOKEN` | La clave que te da [@BotFather](https://t.me/BotFather) al crear un bot |
+| `TELEGRAM_CHAT` | Tu número de chat. Escribe algo a tu bot y abre `https://api.telegram.org/bot<TOKEN>/getUpdates`: es el `id` de `chat` |
+| `CORREO_USUARIO` | Tu dirección de correo |
+| `CORREO_CLAVE` | En Gmail, una [contraseña de aplicación](https://support.google.com/accounts/answer/185833), no la tuya de siempre |
+
+Puedes poner solo Telegram, solo el correo o los dos. Si tu correo no es de Gmail, añade `CORREO_SERVIDOR` y `CORREO_PUERTO`. Para recibirlo en otra dirección, `CORREO_PARA`.
+
+4. En **Actions → diario → Run workflow**, marca «Mandarme ahora un aviso de prueba». Desde entonces funciona solo cada mañana.
+
+Los secretos no se ven en la web ni en los registros. Lo que ya has visto se guarda como una huella de todos los anuncios, sin decir cuáles te interesan.
+
+## Verlo en tu ordenador
+
+Con [Node](https://nodejs.org) 20 o posterior:
+
+```
+node codigo/abre.mjs
+```
+
+## Cómo está hecho
+
+| Carpeta | Contenido |
+| --- | --- |
+| `n8n/encajo.json` | El flujo, listo para importar en n8n |
+| `web/` | La página y la lectura de anuncios, que comparten la web y los avisos |
+| `codigo/` | Unión de fuentes, avisos y montaje del flujo |
+| `pruebas/` | Pruebas, con un Telegram y un correo de mentira |
+
+El código de `web/` y `codigo/` se mete en el flujo con `node codigo/montar.mjs`. Los datos de cada día van en la rama `datos`, que solo guarda el último.
+
+## Lo que conviene saber
+
+- La lectura se hace con reglas, no con inteligencia artificial, y **puede fallar**. Comprueba siempre el anuncio original.
+- Muchos anuncios no dicen qué piden o cuánto pagan. En ese caso se dice, no se supone.
+- Los sueldos anuales se reparten en 12 meses.
+- No se guardan teléfonos, correos ni nombres de particulares que contratan.
+- Si una fuente no responde, ese día se mantienen sus ofertas anteriores.
+- GitHub puede empezar la ejecución diaria con retraso.

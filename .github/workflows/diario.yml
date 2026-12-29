@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Recuperar lo de ayer
         run: |
           mkdir -p datos
@@ -49,7 +49,7 @@ jobs:
       - name: Preparar la página
         if: ${{ !github.event.repository.private }}
         run: cp datos/ofertas.json web/
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         if: ${{ !github.event.repository.private }}
         with: { path: web }
       - uses: actions/deploy-pages@v4
