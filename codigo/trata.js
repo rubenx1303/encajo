@@ -61,7 +61,8 @@ function deViterbit(empresa, xml, fija, tildes) { return [...xml.matchAll(/<loc>
   if (s && s[2] && /^=(-?(=|y|de|del|la|las|los|el|provincia|capital|alrededores|zona|centro|en|ciudad))*$/.test(x.slice(s[2]).replace(SITIO, "="))) { const y = x.slice(0, s[2]).replace(/(-(en|de|del|para|zona|area|ciudad|y|o|la|el|provincia|localidad))*-$/, ""); if (y.length > 5) x = y; }
   x = x.replace(SITIO, m => NOMBRE[m][1] ? "=" + NOMBRE[m][1].replace(/ /g, "_") : m);
   const W = x.split("-").filter(Boolean), t = W.map((w, i) => /^(a|as|o|os|s)$/.test(w) && i && tildes.pares.has(W[i - 1] + "/" + w) && !/^(domicilio|turnos?|jornada|tiempo)$/.test(W[i + 1] || "") ? "/" + w : " " + (w[0] === "=" ? w.slice(1).replace(/_/g, " ") : tildes.voz(w))).join("").trim();
-  return ficha({ titulo: t, p, c: casa || !s || s[1] === p ? "" : s[1], e: empresa, r: casa, f, w: "la web de la empresa", u }, ""); }).map(o => ({ ...o, v: 1 })); } // v: la fecha es la del último cambio, no la de publicación
+  const k = llano(t).indexOf(llano(empresa)), nombre = k < 0 ? t : t.slice(0, k) + empresa + t.slice(k + empresa.length);
+  return ficha({ titulo: nombre, p, c: casa || !s || s[1] === p ? "" : s[1], e: empresa, r: casa, f, w: "la web de la empresa", u }, ""); }).map(o => ({ ...o, v: 1 })); } // v: la fecha es la del último cambio, no la de publicación
 // En las direcciones no hay tildes: se ponen como las escriben los demás anuncios.
 const CORTAS = /^(sap|it|tic|rrhh|prl|cnc|fp|tcae|due|ats|glp|cad|bim|java|sql|net|aws|b2b|crm|erp|seo|qa|pm|ia|ai|iot|plc|hse|qhse|ett|cap|adr|vtc|tv|led|ii|iii)$/;
 function acentos(O) { const c = {}, pares = new Set(); for (const o of O) if (o.l === "es") { for (const w of (o.t + " " + o.d).toLowerCase().match(/[a-záéíóúüñ]{3,}/g) || []) ((c[llano(w)] ??= {})[w] ??= 0, c[llano(w)][w]++); for (const m of llano(o.t).matchAll(/\b([a-z]{4,})\/(a|as|o|os|s)\b/g)) pares.add(m[1] + "/" + m[2]); }
