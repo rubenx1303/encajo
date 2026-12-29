@@ -1,7 +1,7 @@
 // Pruebas de lo que más daño haría si fallara: leer mal un anuncio, avisar de más o callarse.
 import test from "node:test"; import assert from "node:assert/strict";
-import { oficios, ramasDe, pide, sabe, anos, sueldo } from "../web/lee.js";
-import { PERFIL, busca, encaja, entiende, tiene, faltan } from "../web/encaja.js";
+import { oficios, ramasDe, pide, sabe, anos, sueldo, plazo, extracto } from "../web/lee.js";
+import { PERFIL, busca, encaja, entiende, tiene, faltan, otrosSitios } from "../web/encaja.js";
 import { trata } from "../codigo/trata.js"; import { conAyer, mira, escribe, huella } from "../codigo/avisa.js";
 const lee = (t, x) => { const o = oficios(t), r = ramasDe(o); return { o, si: pide(t + ". " + x, r)[0], plus: pide(t + ". " + x, r)[1], h: sabe(x, r) }; };
 
@@ -34,3 +34,11 @@ test("las webs de empresas se leen bien", () => {
   assert.deepEqual(O.filter(o => o.t === "Programador").map(o => [o.p, o.r]), [["", 1]]); assert.equal(O.filter(o => o.t === "Vendor").length, 0); assert.deepEqual(O.filter(o => o.t === "Conductor").map(o => o.p), ["Toda España"]);
   assert.equal(busca(O, { ...PERFIL, donde: "Lugo" }).length, 2); });
 test("si tienes lo de más, tienes lo de menos", () => { const p = { ...PERFIL, tengo: ["Carrera universitaria", "Carné C"] }; assert.deepEqual(faltan({ si: ["ESO", "Carné B"], a: 0 }, p), []); assert.ok(!encaja({ si: [], a: null }, p)); assert.ok(busca([of(1)], { ...PERFIL, ...yo }).length); });
+test("lee hasta cuándo vale el anuncio", () => { for (const [x, z] of [["El plazo de presentación de candidaturas finalizará el día 28 de diciembre a las 23:59", "2026-12-28"], ["Plazo: 8 de enero de 2027", "2027-01-08"], ["Plazo de presentación de solicitudes: del 20 de noviembre al 4 de diciembre de 2026", "2026-12-04"], ["Contrato eventual hasta el 30/06/2027", ""], ["Plazo de inscripción hasta el 5 de enero", "2027-01-05"]]) assert.equal(plazo(x, "2026-12-20"), z, x); });
+test("el resumen no lleva datos de contacto", () => { assert.equal(extracto("Funciones: Atender la barra y las mesas del local. Interesados llamar al 600 123 456 o escribir a bar@ejemplo.es. Preguntar por Laura."), "Atender la barra y las mesas del local."); });
+test("fuera lo cerrado y lo que no es una oferta", () => { const c = (titulo, descripcion, n) => ({ titulo, provincia: "León", descripcion, fecha_publicacion: "2026-12-20", enlace_al_contenido: "https://ejemplo.es/" + n });
+  assert.deepEqual(trata({ cyl: [c("Camarero", "Plazo hasta el 22 de diciembre de 2026", 1), c("Cocinero", "Plazo hasta el 9 de enero de 2027", 2), c("Candidatura espontánea", "Envíanos tu perfil", 3)] }, HOY).ofertas.map(o => [o.t, o.z]), [["Cocinero", "2027-01-09"]]); });
+test("de un índice solo salen las ofertas con sitio y recientes", () => { const u = (x, f = "2026-12-20") => `<url><loc>https://ejemplo.viterbit.site/${x}-AbCdEfGh12_-/</loc><lastmod>${f}T10:00:00+01:00</lastmod></url>`, datos = u("operario-a-de-produccion-en-terrassa-barcelona") + u("cocinero-a-hotel") + u("camarero-a-gijon", "2026-05-01") + u("deja-tu-cv-madrid") + u("regional-manager-castilla-y-leon") + u("programador-java-100-remoto");
+  const O = trata({ cyl: [{ titulo: "Operario/a de producción", provincia: "León", descripcion: "Envasado", fecha_publicacion: "2026-12-20", enlace_al_contenido: "https://ejemplo.es/1" }], empresas: [{ empresa: "Ejemplo", tipo: "viterbit", datos }] }, HOY).ofertas.filter(o => o.v);
+  assert.deepEqual(O.map(o => [o.t, o.p, o.c, o.r]), [["Operario/a de producción", "Barcelona", "Terrassa", 0], ["Programador JAVA", "", "", 1]]); });
+test("los enlaces a otros portales llevan la búsqueda", () => { const { que, sitios } = otrosSitios({ ...PERFIL, ...yo, donde: "A Coruña" }), de = n => sitios.find(x => x[0] === n)[1]; assert.equal(que, "camarero en A Coruña"); assert.equal(de("InfoJobs"), "https://www.infojobs.net/ofertas-trabajo/camarero/a-coruna"); assert.match(de("Google"), /q=empleo%20camarero%20en%20A%20Coru%C3%B1a&udm=8/); assert.equal(otrosSitios(PERFIL).que, ""); });

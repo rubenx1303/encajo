@@ -11,7 +11,7 @@ export const RAMAS = {
   "Sanidad": {
     "Enfermería": /enfermer(?!ia)|infermer(?!ia)|^enfermeria|^infermeria|\berizain\b|\bdue\b|(diplomad|graduad)\S* en enfermeria|enfermeria pediatric/,
     "Auxiliar de enfermería": /(auxiliar|tecnic|\bcures aux)\S*( \S+){0,3} (enfermeria|infermeria)|\btcae\b|\btcai\b|auxiliar\S* (de clinica|sanitari)/,
-    "Medicina": /(?<!(baja|baixa) )\bmedic(o|a|os|as|ina)\b(?! preventiva)|\bmetge|\bfacultativ|psiquiatr|pediatr(?!ic)|\bmir\b|ginecolog|dermatolog/,
+    "Medicina": /(?<!(baja|baixa|equipos?|productos?|dispositivos?) )\bmedic(o|a|os|as|ina)\b(?! preventiva)|\bmetge|\bfacultativ|psiquiatr|pediatr(?!ic)|\bmir\b|ginecolog|dermatolog/,
     "Fisioterapia y terapia ocupacional": /fisioterap|terap[eu]{1,2}ta|terapia ocupacional|osteopat|quiromas/,
     "Psicología": /psicolo|psicoleg|psicoterap/,
     "Logopedia": /logoped/,
@@ -59,7 +59,7 @@ export const RAMAS = {
     "Carretillas": /carretill|carretoner|toreros?\b/,
     "Preparación de pedidos": /preparador\S* de (pedidos|comandes)|picking|empaquetador|embalador|empacador/ },
   "Tienda": {
-    "Dependiente o dependienta": /(?<!personas? )dependient|dependent[ae]?s?\b|vendedor|venedor|\btiendas?\b|botig|(shop|sales) assistant|^sales associate|asesor\S* de belleza|(profesional|empleados) de (la )?venta|tecnic\S* de comerc|expen(d)?edor|gasoliner|estanco/,
+    "Dependiente o dependienta": /(?<!personas? )\bdependient|dependent[ae]?s?\b|vendedor|venedor|\btiendas?\b|botig|(shop|sales) assistant|^sales associate|asesor\S* de belleza|(profesional|empleados) de (la )?venta|tecnic\S* de comerc|expen(d)?edor|gasoliner|estanco/,
     "Caja y reposición": /cajer[oa]|caixer|reponedor|reposador|reposicion|reposicio/,
     "Promoción en tienda": /promotor|punto de venta|punt de venda|degustacion/,
     "Carnicería, charcutería y pescadería": /carnicer|carnisser|charcuter|xarcuter|pescader|peixater|fruter[oa]/,
@@ -94,7 +94,7 @@ export const RAMAS = {
     "Mecánica de vehículos": /mecanic\S*( \S+){0,4} (vehicul|automov|automocion|camion|coche|moto|taller|turism|industrial(es)? \(vehic)|electromecanic\S*( \S+){0,3} (vehicul|autom)|neumatic|pneumatic|recambi|\bitv\b/,
     "Chapa y pintura": /chapist|lunas|planxist|carrosser|carrocer|pintura de vehic/,
     "Mecánica industrial": /mecanic|electromecanic|mecatronic|ajustador/,
-    "Mantenimiento": /mantenimiento|manteniment|mantenedor|\breparador|reparaci\S* de|maintenance|servicio tecnico|\bsat\b|ascensor/ },
+    "Mantenimiento": /mantenimiento|manteniment|mantenedor|\breparador|\breparaci\S* de|maintenance|servicio tecnico|\bsat\b|ascensor/ },
   "Metal y madera": {
     "Soldadura": /soldador|soldadura|calderer|\btig\b|mig.mag/,
     "Tornos, fresas y CNC": /torner|fresad|\bcnc\b|mecanizad|rectificador|matricer|troquel/,
@@ -116,7 +116,7 @@ export const RAMAS = {
     "Monte y medio ambiente": /forestal|eficiencia energet|sostenib|medio ?ambient|medi ambient|ambiental|motosierr|desbroz|pesca\b|mariner/ },
   "Informática y datos": {
     "Programación": /programador|desarrollador|developer|software|backend|back-end|frontend|front-end|full ?-?stack|\bqa\b|tester|tech(nical)? lead|\bjava\b|\bcobol\b|solutions? architect|system architect/,
-    "Sistemas y soporte": /(administrador|analista|tecnic|ingenier|enginyer)\S*( \S+)? (sistemas|sistemes)|informatic|devops|\bsre\b|soporte (tecnico|it)|suport it|microinformatic|redes|administrador\S* de|cloud|(?<!(baja|baixa) )\bit\b|platform engineer|support n1|\bdba\b|(enterprise|platform|infra\S*) architect|technical support/,
+    "Sistemas y soporte": /(administrador|analista|tecnic|ingenier|enginyer)\S*( \S+)? (sistemas|sistemes)|informatic|devops|\bsre\b|soporte (tecnico|it)|suport it|microinformatic|\bredes(?! (sociales|profesionales|(de |del )?(distribucion|electric|media|baja|alta|agua|gas|saneamiento|contra|proteccion|seguridad|abastecimiento|hidraul|aere|subterr)))|administrador\S* de|cloud|(?<!(baja|baixa) )\bit\b|platform engineer|support n1|\bdba\b|(enterprise|platform|infra\S*) architect|technical support/,
     "Datos": /\b(data|analytics|datos|dades|business intelligence|databricks|etl|bi)\b/,
     "Inteligencia artificial": /machine learning|inteligencia artificial|\bai\b|\bml\b|\bia\b|\bllm/,
     "Ciberseguridad": /cibersegur|cybersecur|security (engineer|analyst)|infosec|\bsoc (analyst|technician|engineer|manager)|\biam\b|\bgrc\b|riesgos tecnologicos/,
@@ -131,7 +131,7 @@ export const RAMAS = {
     "Diseño": /disenador|dissenyador|designer|grafic/,
     "Comunicación e idiomas": /(?<!tele)comunicacio|periodist|redactor|editor\b|traductor|interpret|copywriter|audiovisual/ },
   "Belleza": {
-    "Peluquería": /peluquer|perruquer|barber|estilist|colorist/,
+    "Peluquería": /peluquer|perruquer|\bbarber(?!a del valles)|estilist|colorist/,
     "Estética": /estetic|esteticien|manicur|depilac|masajist|maquillad/ },
   "Seguridad": {
     "Vigilancia": /vigilante|vigilant|vigilancia|seguridad privada|escolta/,

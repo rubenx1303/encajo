@@ -8,7 +8,7 @@ const ORIGEN = { eures: "EURES", cyl: "Junta de Castilla y León", murcia: "Empl
 // Si una fuente falla o da muchísimas menos que ayer, se mantienen las suyas de ayer.
 export function conAyer({ ofertas, cuenta, fallos }, ayer, hoy) {
   const u = new Set(ofertas.map(o => o.u)), hayAhora = w => ofertas.filter(o => o.w === w).length;
-  for (const [k, w] of Object.entries(ORIGEN)) { const antes = ayer.filter(o => o.w === w && hoy - new Date(o.f) < 60 * DIA); if (!fallos[k] && (antes.length < 50 || hayAhora(w) > antes.length * .4)) continue;
+  for (const [k, w] of Object.entries(ORIGEN)) { const antes = ayer.filter(o => o.w === w && hoy - new Date(o.f) < 60 * DIA && !(o.z < new Date(hoy).toISOString().slice(0, 10))); if (!fallos[k] && (antes.length < 50 || hayAhora(w) > antes.length * .4)) continue;
     if (!fallos[k]) fallos[k] = "ha dado muy pocas"; for (const o of antes) if (!u.has(o.u)) { u.add(o.u); ofertas.push(o); } }
   ofertas.sort((a, b) => b.f.localeCompare(a.f)); return { ofertas, cuenta, fallos }; }
 
@@ -26,7 +26,7 @@ const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(
 const enlace = u => /^https?:\/\//.test(u) ? esc(u) : "";
 const nombre = r => r.split(" | ").join(" o ");
 function lineas(o, p) { const donde = o.r && !o.p ? "En remoto" : (o.c && o.c !== o.p ? `${o.c}, ${o.p}` : o.p) + (o.r ? ", en remoto" : ""), pide = [...o.si.map(nombre), o.a ? `${tiempo(o.a)} de experiencia` : ""].filter(Boolean);
-  return [donde + (o.e ? `. ${o.e}` : ""), o.s ? `${dinero(o)} ${o.n ? "netos " : ""}al mes` : "No dice el sueldo", encaja(o, p) ? "Parece que encajas." + (pide.length ? ` Piden: ${pide.join(", ")}` : " No piden experiencia") : "Mira en el anuncio qué piden"]; }
+  return [donde + (o.e ? `. ${o.e}` : ""), o.s ? `${dinero(o)} ${o.n ? "netos " : ""}al mes` : "No dice el sueldo", encaja(o, p) ? "Parece que encajas." + (pide.length ? ` Piden: ${pide.join(", ")}` : " No piden experiencia") : "Mira en el anuncio qué piden"].map((x, i) => i === 1 && o.z ? `${x}. Plazo hasta el ${+o.z.slice(8)}/${+o.z.slice(5, 7)}` : x); }
 
 export function escribe({ elegidas, total, saluda }, perfil) {
   if (!elegidas.length && !saluda) return null; const p = { ...PERFIL, ...perfil }, n = elegidas.length, L = elegidas.slice(0, MAX);

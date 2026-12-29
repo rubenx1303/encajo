@@ -6,13 +6,16 @@ Lo mueve un flujo de [n8n](https://n8n.io) que se ejecuta solo en GitHub Actions
 
 ## Qué hace
 
-1. **Recoge** las ofertas de siete portales y de las webs de 101 empresas.
-2. **Las ordena** en 24 ramas y más de cien trabajos, y quita las repetidas.
-3. **Lee cada anuncio** y separa lo que exige de lo que solo valora: títulos, carnés, idiomas, experiencia y sueldo.
-4. **Las compara** con tu perfil y con lo que ya habías visto.
-5. **Te avisa** solo de las nuevas en las que encajas. Si no hay ninguna, no molesta.
+1. **Recoge** las ofertas de siete portales y de las webs de 196 empresas.
+2. **Quita las que ya no valen**: las retiradas, las que tienen el plazo terminado y las que no son una oferta de verdad.
+3. **Las ordena** en 24 ramas y más de cien trabajos, y quita las repetidas.
+4. **Lee cada anuncio** y separa lo que exige de lo que solo valora: títulos, carnés, idiomas, experiencia y sueldo.
+5. **Las compara** con tu perfil y con lo que ya habías visto.
+6. **Te avisa** solo de las nuevas en las que encajas. Si no hay ninguna, no molesta.
 
-En la página eliges rama, trabajo y habilidades. Las opciones salen de los propios anuncios, así que siempre hay ofertas detrás.
+En la página eliges rama, trabajo y habilidades. Las opciones salen de los propios anuncios, así que siempre hay ofertas detrás. Cada oferta lleva un resumen corto y el enlace al anuncio original, que es donde hay que apuntarse.
+
+Debajo salen enlaces a Google, InfoJobs, LinkedIn, Indeed, Adzuna, Talent.com y Jooble con tu misma búsqueda ya hecha.
 
 ## De dónde salen las ofertas
 
@@ -22,11 +25,21 @@ En la página eliges rama, trabajo y habilidades. Las opciones salen de los prop
 | [Feina Activa](https://feinaactiva.gencat.cat) | Cataluña |
 | [Junta de Castilla y León](https://datosabiertos.jcyl.es) | Castilla y León, datos abiertos |
 | [Empleo de Murcia](https://sefapps.carm.es) | Región de Murcia |
-| Webs de empresas | 101 empresas de tiendas, hoteles, sanidad, obra, transporte o informática, y varias agencias de empleo |
+| Webs de empresas | 196 empresas de tiendas, hoteles, sanidad, obra, transporte o informática, y varias agencias de empleo |
 | [Himalayas](https://himalayas.app), [Jobicy](https://jobicy.com) | Trabajo en remoto |
 | [Manfred](https://www.getmanfred.com) | Informática |
 
-Los datos de EURES son de la Autoridad Laboral Europea. No se usan InfoJobs, LinkedIn, Indeed ni Tecnoempleo porque sus condiciones no permiten recoger sus anuncios de forma automática. Las webs de empresas se leen por la lista de ofertas que ellas mismas publican, y solo si su web lo permite.
+Los datos de EURES son de la Autoridad Laboral Europea. No se usan InfoJobs, LinkedIn, Indeed ni Tecnoempleo porque sus condiciones no permiten recoger sus anuncios de forma automática. Las webs de empresas se leen por la lista de ofertas que ellas mismas publican, y solo si su web lo permite. De las hechas con Viterbit se lee únicamente el índice, así que sus ofertas salen con título, sitio y enlace, sin resumen. Los nombres de los municipios vienen de [Wikidata](https://www.wikidata.org).
+
+## Cómo sabe que una oferta sigue abierta
+
+Cada mañana se piden otra vez todas las listas: lo que ya no está, desaparece. Además:
+
+- Castilla y León tarda en borrar algunas, así que se abre cada enlace y se quitan las que dan error.
+- Si el anuncio dice hasta cuándo te puedes apuntar, se quita al pasar esa fecha.
+- Solo se guardan las publicadas o renovadas en los últimos 60 días.
+
+Con EURES no es seguro del todo. El 29 de diciembre de 2026 se comprobaron 40 una a una y 7 ya estaban cerradas en la oficina de empleo, aunque EURES las seguía enseñando.
 
 ## Recibir tus avisos
 
@@ -74,6 +87,6 @@ El código de `web/` y `codigo/` se mete en el flujo con `node codigo/montar.mjs
 - La lectura se hace con reglas, no con inteligencia artificial, y **puede fallar**. Comprueba siempre el anuncio original.
 - Muchos anuncios no dicen qué piden o cuánto pagan. En ese caso se dice, no se supone.
 - Los sueldos anuales se reparten en 12 meses.
-- No se guardan teléfonos, correos ni nombres de particulares que contratan.
+- No se guardan los anuncios enteros. Las frases con teléfonos, correos o nombres de personas se dejan fuera del resumen.
 - Si una fuente no responde, ese día se mantienen sus ofertas anteriores.
 - GitHub puede empezar la ejecución diaria con retraso.
