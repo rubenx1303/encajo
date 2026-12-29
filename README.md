@@ -19,7 +19,7 @@ Debajo salen enlaces a Google, InfoJobs, LinkedIn, Indeed, Adzuna, Talent.com y 
 
 ### Prácticas
 
-El botón **Prácticas** enseña solo becas, prácticas y contratos formativos, con la lista de empresas que las ofrecen. Tiene su propia búsqueda, y si copias tu perfil desde ahí, los avisos serán solo de prácticas.
+El botón **Prácticas** enseña solo becas, prácticas y contratos formativos, con las empresas que las ofrecen agrupadas por sector. El sector de cada empresa está puesto a mano en `web/sectores.js`; las que no están ahí solo se clasifican si su nombre lo dice (un hotel, un ayuntamiento), y si no, van a «Otras empresas». Tiene su propia búsqueda, y si copias tu perfil desde ahí, los avisos serán solo de prácticas.
 
 ## De dónde salen las ofertas
 
@@ -40,12 +40,13 @@ Los datos de EURES son de la Autoridad Laboral Europea. No se usan InfoJobs, Lin
 Cada mañana se piden otra vez todas las listas: lo que ya no está, desaparece. Además:
 
 - Castilla y León tarda en borrar algunas, así que se abre cada enlace y se quitan las que dan error.
-- Si el anuncio dice hasta cuándo te puedes apuntar, se quita al pasar esa fecha.
+- EURES dice hasta cuándo hay plazo, pero solo dentro de cada oferta. Se mira una por una, se guarda la fecha y se quitan las vencidas, que EURES sigue enseñando.
+- En las demás, si el anuncio dice hasta cuándo te puedes apuntar, se quita al pasar esa fecha.
 - Solo se guardan las publicadas o renovadas en los últimos 60 días.
 
-Con EURES no es seguro del todo. El 29 de diciembre de 2026 se comprobaron 40 una a una y 7 ya estaban cerradas en la oficina de empleo, aunque EURES las seguía enseñando.
+Una oferta también puede cerrarse antes de su fecha, y de eso no siempre se enteran las listas.
 
-Con las webs hechas con Viterbit tampoco. Su índice puede nombrar ofertas que ya no admiten inscripciones, y sus páginas no se dejan leer por programas, así que Encajo no puede comprobarlo. Ese mismo día, en cuatro de esas webs, 9 de 465 ya no salían en su portada. Por eso esas tarjetas piden mirar si la oferta sigue abierta, y su fecha es la del último cambio, no la de publicación.
+Con las webs hechas con Viterbit no es seguro del todo. Su índice puede nombrar ofertas que ya no admiten inscripciones, y sus páginas no se dejan leer por programas, así que Encajo no puede comprobarlo. El 29 de diciembre de 2026, en cuatro de esas webs, 9 de 465 ya no salían en su portada. Por eso esas tarjetas piden mirar si la oferta sigue abierta, y su fecha es la del último cambio, no la de publicación.
 
 ## Recibir tus avisos
 

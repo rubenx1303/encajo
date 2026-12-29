@@ -56,21 +56,31 @@ return $input.all().flatMap((r, i) => { let n = 0; try { n = JSON.parse(r.json.t
   pide("Himalayas, en remoto", "=https://himalayas.app/jobs/api/search?country=ES&page={{ $json.pagina }}", { varios: 1 }),
   pide("Jobicy, en remoto", "https://jobicy.com/api/v2/remote-jobs?count=50&geo=spain"),
   pide("Manfred", "https://www.getmanfred.com/api/v2/public/offers?lang=ES&onlyActive=true"),
-  ...abre("las ofertas de ayer", "datos/ofertas.json"), ...abre("lo ya visto", "datos/vistas.json"), ...abre("mi perfil", "privado/ajustes.json"),
+  ...abre("las ofertas de ayer", "datos/ofertas.json"), ...abre("lo ya visto", "datos/vistas.json"), ...abre("mi perfil", "privado/ajustes.json"), ...abre("los plazos de EURES", "datos/plazos.json"),
+  codigo("Plazos que faltan", `// EURES solo dice hasta cuándo hay plazo dentro de cada oferta. Se pregunta una vez por oferta y se guarda; si la cambian, se vuelve a preguntar.
+let P = {}; try { P = JSON.parse($input.first().json.texto) || {}; } catch {}
+const l = [...$("EURES, primera página").all(), ...$("EURES, resto de páginas").all()].flatMap(i => { try { return JSON.parse(i.json.texto).jvs || []; } catch { return []; } }), v = new Set();
+return l.filter(o => o.id && !v.has(o.id) && v.add(o.id) && (P[o.id] || [])[1] !== (o.lastModificationDate || 0)).slice(0, 6000).map(o => ({ json: { id: o.id, cambio: o.lastModificationDate || 0, url: "https://europa.eu/eures/api/jv-searchengine/public/jv/id/" + o.id + "?requestLang=es" } }));`, { alwaysOutputData: true }),
+  pide("EURES, hasta cuándo hay plazo", "={{ $json.url }}", { varios: 8 }),
   codigo("Unir y elegir", `// Este nodo se monta con codigo/montar.mjs a partir de las carpetas web y codigo.
-${junta("web/ramas.js", "web/habilidades.js", "web/lee.js", "web/encaja.js", "codigo/pueblos.js", "codigo/trata.js", "codigo/avisa.js")}
+${junta("web/ramas.js", "web/habilidades.js", "web/lee.js", "web/encaja.js", "web/sectores.js", "codigo/pueblos.js", "codigo/trata.js", "codigo/avisa.js")}
 const J = t => { try { return JSON.parse(t); } catch { return null; } }, textos = n => $(n).all().map(i => i.json.texto);
 const uno = n => J(textos(n)[0]), lista = l => { const r = l.filter(Boolean).flat(); return r.length ? r : null; }, W = $("Webs de empresas").all();
 const ayer = uno("Leer las ofertas de ayer") || [], vistas = uno("Leer lo ya visto") || {}, ajustes = uno("Leer mi perfil") || {}, hoy = Date.now();
 // Castilla y León sigue nombrando ofertas que ya ha retirado: fuera las que dan error. Si fallan casi todas, es la web la que está caída.
 const E = $("Enlaces de Castilla y León").all().map(i => i.json.url), quitadas = new Set($("¿Siguen publicadas?").all().flatMap((r, i) => [404, 410].includes(r.json.statusCode) ? [E[i]] : [])), cyl = uno("Castilla y León")?.filter(o => quitadas.size > E.length / 2 || !quitadas.has(o.enlace_al_contenido));
+// Hasta cuándo hay plazo en cada oferta de EURES: lo que ya se sabía y lo que se acaba de preguntar.
+const antes = uno("Leer los plazos de EURES") || {}, F = $("Plazos que faltan").all(), eures = lista([...textos("EURES, primera página"), ...textos("EURES, resto de páginas")].map(t => J(t)?.jvs)), plazos = {}, hoyD = new Date(hoy).toISOString().slice(0, 10);
+$("EURES, hasta cuándo hay plazo").all().forEach((i, k) => { const t = String(i.json.texto || ""), d = (t.match(/"lastApplicationDate":(\\d+)/) || [])[1]; if (F[k]?.json.id && t.includes('"jvProfiles"')) antes[F[k].json.id] = [d ? new Date(+d).toISOString().slice(0, 10) : "", F[k].json.cambio]; });
+for (const o of eures || []) if (antes[o.id]) { plazos[o.id] = antes[o.id]; o.limite = antes[o.id][0]; }
+const vencidas = Object.values(plazos).filter(p => p[0] && p[0] < hoyD).length;
 const r = conAyer(trata({
-  eures: lista([...textos("EURES, primera página"), ...textos("EURES, resto de páginas")].map(t => J(t)?.jvs)), cyl, murcia: uno("Región de Murcia"), catalunya: textos("Cataluña, Feina Activa")[0],
+  eures, cyl, murcia: uno("Región de Murcia"), catalunya: textos("Cataluña, Feina Activa")[0],
   empresas: textos("Ofertas de empresas").flatMap((t, i) => { if (/^(teamtailor|viterbit|personio)$/.test(W[i].json.tipo)) return /<(item|loc|position)>/.test(t) ? [{ ...W[i].json, datos: t }] : []; const datos = J(t); return datos && (Array.isArray(datos) || datos.jobs) ? [{ ...W[i].json, datos }] : []; }), himalayas: lista(textos("Himalayas, en remoto").map(t => J(t)?.jobs)), jobicy: uno("Jobicy, en remoto")?.jobs, manfred: uno("Manfred") }, hoy), ayer, hoy);
 if (r.ofertas.length < 100) throw new Error("Casi ninguna fuente ha respondido: no se toca nada");
 const m = mira(r.ofertas, ayer, vistas, ajustes.perfil, hoy, ajustes.prueba), msj = ajustes.perfil ? escribe(m, ajustes.perfil) : null;
-const bin = (d, n) => this.helpers.prepareBinaryData(Buffer.from(JSON.stringify(d)), n, "application/json"), resumen = { dia: new Date(hoy).toISOString().slice(0, 10), ofertas: r.ofertas.length, nuevas: m.nuevas, retiradas: quitadas.size, cuenta: r.cuenta, fallos: r.fallos };
-return [{ json: { ...msj, chat: ajustes.chat || "", de: ajustes.de || "", para: ajustes.para || "", porTelegram: !!(msj && ajustes.telegram), porCorreo: !!(msj && ajustes.smtp), vistas: m.vistas, resumen }, binary: { ofertas: await bin(r.ofertas, "ofertas.json"), resumen: await bin(resumen, "resumen.json") } }];`),
+const bin = (d, n) => this.helpers.prepareBinaryData(Buffer.from(JSON.stringify(d)), n, "application/json"), resumen = { dia: new Date(hoy).toISOString().slice(0, 10), ofertas: r.ofertas.length, nuevas: m.nuevas, retiradas: quitadas.size, vencidas, cuenta: r.cuenta, fallos: r.fallos };
+return [{ json: { ...msj, chat: ajustes.chat || "", de: ajustes.de || "", para: ajustes.para || "", porTelegram: !!(msj && ajustes.telegram), porCorreo: !!(msj && ajustes.smtp), vistas: m.vistas, resumen }, binary: { ofertas: await bin(r.ofertas, "ofertas.json"), plazos: await bin(eures ? plazos : antes, "plazos.json"), resumen: await bin(resumen, "resumen.json") } }];`),
   guarda("Guardar las ofertas", "datos/ofertas.json", "ofertas"),
 ];
 une(cada, cadena[0]); une("Empezar a mano", cadena[0]); cadena.forEach((n, i) => i && une(cadena[i - 1], n));
@@ -82,7 +92,7 @@ const mail = nodo("Aviso por correo", "emailSend", 2.1, { fromEmail: "={{ $('Uni
 const fin = codigo("Preparar lo ya visto", `const u = $("Unir y elegir").first(), bin = d => this.helpers.prepareBinaryData(Buffer.from(JSON.stringify(d)), "d.json", "application/json");
 return [{ json: u.json.resumen, binary: { vistas: await bin(u.json.vistas), resumen: await bin(u.json.resumen) } }];`);
 une(c, mail); une(c, fin, 1); une(mail, fin); une(fin, guarda("Guardar lo ya visto", "datos/vistas.json", "vistas")); 
-const res = codigo("Preparar el resumen", `const u = $("Unir y elegir").first().json.resumen;\nreturn [{ json: u, binary: { resumen: await this.helpers.prepareBinaryData(Buffer.from(JSON.stringify(u)), "resumen.json", "application/json") } }];`); une("Guardar lo ya visto", res); une(res, guarda("Guardar el resumen", "datos/resumen.json", "resumen"));
+const res = codigo("Preparar el resumen", `const u = $("Unir y elegir").first().json.resumen;\nreturn [{ json: u, binary: { resumen: await this.helpers.prepareBinaryData(Buffer.from(JSON.stringify(u)), "resumen.json", "application/json") } }];`); const gp = guarda("Guardar los plazos", "datos/plazos.json", "plazos"), pp = codigo("Preparar los plazos", `return [{ json: {}, binary: { plazos: $("Unir y elegir").first().binary.plazos } }];`); une("Guardar lo ya visto", pp); une(pp, gp); une(gp, res); une(res, guarda("Guardar el resumen", "datos/resumen.json", "resumen"));
 
 const flujo = [{ id: "encajoDiario00001", name: "Encajo: ofertas de cada mañana", active: false, settings: { executionOrder: "v1", timezone: "Europe/Madrid", saveDataSuccessExecution: "none", saveManualExecutions: false }, nodes: nodos, connections: conex }];
 for (const n of nodos) if (n.type.endsWith(".code")) new (Object.getPrototypeOf(async function () {}).constructor)("$", "$input", n.parameters.jsCode); // que al menos se entienda

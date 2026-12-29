@@ -28,6 +28,8 @@ jobs:
       CORREO_PUERTO: "1025"
     steps:
       - uses: actions/checkout@v5
+      - name: Plazos que ya se saben, para no volver a preguntarlos
+        run: mkdir -p datos && git fetch -q --depth 1 origin datos && git show FETCH_HEAD:plazos.json > datos/plazos.json || rm -f datos/plazos.json
       - name: Telegram y correo de mentira
         run: |
           nohup node pruebas/telegram_falso.mjs > /dev/null 2>&1 &

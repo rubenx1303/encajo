@@ -10,7 +10,7 @@ falla("con el plazo terminado", O.filter(o => o.z && o.z < new Date().toISOStrin
 falla("con un sueldo imposible", O.filter(o => o.s && (o.s[0] > o.s[1] || o.s[1] > 15000 || o.s[0] < 100)));
 falla("repetidas", O.filter((o, i, l) => l.findIndex(x => x.u === o.u) !== i));
 if (Object.keys(V).length < O.length * .9) mal.push("lo visto no cuadra con las ofertas");
-console.log(`${O.length} ofertas, ${r.nuevas} nuevas y ${r.retiradas} retiradas en origen. Por fuente: ${Object.entries(r.cuenta).map(x => x.join(" ")).join(", ")}.`);
+console.log(`${O.length} ofertas, ${r.nuevas} nuevas y ${r.retiradas} retiradas en origen y ${r.vencidas} de EURES con el plazo vencido. Por fuente: ${Object.entries(r.cuenta).map(x => x.join(" ")).join(", ")}.`);
 for (const [f, m] of Object.entries(r.fallos)) console.log(`::warning::${f}: ${m}. Se mantienen sus ofertas de ayer.`);
 if (!r.retiradas) console.log("::warning::ninguna oferta retirada en Castilla y León: lo normal es que haya alguna, puede que la comprobación no funcione");
 if (mal.length) { console.error("MAL\n" + mal.join("\n")); process.exit(1); } console.log("Todo cuadra.");

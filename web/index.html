@@ -7,7 +7,7 @@
  <form class="busca" id="busca"><div><label for="de">¿De qué?</label><input id="de" list="todos" autocomplete="off" placeholder="Escribe un trabajo o elige abajo"><datalist id="todos"></datalist></div><div><label for="donde">¿Dónde?</label><select id="donde"></select></div><div><label for="sueldo">¿Desde qué sueldo?</label><select id="sueldo"></select></div><button>Buscar</button></form>
  <p class="bajo"><label><input type="checkbox" id="lado"> Buscar también en las provincias de al lado</label></p></div></header>
 <section class="tablero" aria-label="Elegir trabajo"><div class="ancho">
- <div class="empresas" id="cajaEmp" hidden><h2>Empresas que buscan gente en prácticas</h2><div class="fila" id="empresas"></div></div>
+ <div class="empresas" id="cajaEmp" hidden><h2>Empresas que buscan gente en prácticas</h2><div class="sectores" id="empresas"></div><p class="nota" id="sinNombre"></p></div>
  <div class="ramas"><h2>Elige una rama</h2><label class="oculto" for="rama">Rama</label><select id="rama"></select><div class="fila" id="ramas"></div></div>
  <div class="dentro" id="dentro" hidden><div><h3 id="tt"></h3><div class="fila" id="trabajos"></div></div><div id="cajaSabe"><h3>¿Qué sabes hacer?</h3><div class="fila" id="sabe"></div></div></div></div></section>
 <main class="ancho dos"><aside>
@@ -18,7 +18,7 @@
  <div><b>Ver también</b><label><input type="checkbox" id="remoto"> En remoto</label><label><input type="checkbox" id="media"> Media jornada</label><label><input type="checkbox" id="catalan"> Anuncios en catalán</label><label><input type="checkbox" id="ingles"> Anuncios en inglés u otro idioma</label></div>
  <div><details><summary>Recibir avisos cada mañana</summary><p>Encajo puede avisarte por Telegram y por correo. Necesitas tu propia copia del proyecto, que es gratis: las instrucciones están en GitHub.</p><button class="lleno" type="button" id="copiar">Copiar mi perfil</button><p id="copiado" role="status"></p></details></div>
  <p><button type="button" class="borrar" id="borrar">Borrar todo y empezar</button></p></details></aside>
- <section><div class="cab"><h2 id="total" aria-live="polite"></h2><p class="orden"><label for="orden">Primero</label><select id="orden"><option value="encaje">las que mejor encajan</option><option value="sueldo">las que más pagan</option><option value="fecha">las más nuevas</option></select></p></div><p class="guia" id="guia"></p><div id="lista"></div><button class="mas" id="mas" hidden>Ver más</button>
+ <section><div class="cab"><h2 id="total" aria-live="polite"></h2><p class="orden"><label for="orden">Primero</label><select id="orden"><option value="encaje">las que mejor encajan</option><option value="sueldo">las que más pagan</option><option value="fecha">las más nuevas</option></select></p></div><p class="solo" id="solo" hidden><b id="soloQue"></b> <button type="button" id="soloNo">Ver todas</button></p><p class="guia" id="guia"></p><div id="lista"></div><button class="mas" id="mas" hidden>Ver más</button>
  <div class="fuera" id="fuera" hidden><h3 id="fueraQue"></h3><p>Las ofertas de estos portales no están en Encajo. Cada enlace abre tu búsqueda ya hecha en su web.</p><p class="fila" id="sitios"></p></div></section></main>
 <footer><div class="ancho" id="pie"></div></footer>
 <script type="module" src="pagina.js"></script></body></html>
