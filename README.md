@@ -4,6 +4,8 @@ Cada mañana junta ofertas de trabajo de toda España, lee qué pide cada una y 
 
 Lo mueve un flujo de [n8n](https://n8n.io) que se ejecuta solo en GitHub Actions. No hace falta servidor.
 
+![La portada, con las ramas y las habilidades](docs/img/portada.png)
+
 ## Qué hace
 
 1. **Recoge** las ofertas de siete portales y de las webs de 196 empresas.
@@ -21,6 +23,8 @@ Debajo salen enlaces a Google, InfoJobs, LinkedIn, Indeed, Adzuna, Talent.com y 
 
 Lo más rápido es **Subir mi currículum**: vale un PDF, un Word (`.docx`), un LibreOffice (`.odt`) o un texto. Se lee en el propio navegador y no se envía a ningún sitio. Saca tu trabajo, tu provincia, tu experiencia (sumando las fechas de cada empleo), tus habilidades y los carnés, títulos e idiomas que tienes. Después enseña lo que ha entendido para que lo revises.
 
+![Un currículum inventado de cocinera y las ofertas en las que encaja](docs/img/curriculum.png)
+
 También se puede hacer a mano: elige un trabajo y toca en **Lo que tengo** lo que sea tuyo.
 
 No puede leer los PDF que son una foto escaneada ni los Word antiguos (`.doc`). Si no encuentra algún dato, lo dice y no se lo inventa. Los estudios que están a medias no los cuenta.
@@ -32,6 +36,8 @@ Los PDF se leen con [PDF.js](https://mozilla.github.io/pdf.js/), de Mozilla (lic
 ### Prácticas
 
 El botón **Prácticas** enseña solo becas, prácticas y contratos formativos, con las empresas que las ofrecen agrupadas por sector. El sector de cada empresa está puesto a mano en `web/sectores.js`; las que no están ahí solo se clasifican si su nombre lo dice (un hotel, un ayuntamiento), y si no, van a «Otras empresas». Tiene su propia búsqueda, y si copias tu perfil desde ahí, los avisos serán solo de prácticas.
+
+![Empresas que buscan gente en prácticas, por sector](docs/img/practicas.png)
 
 ## De dónde salen las ofertas
 
@@ -98,6 +104,7 @@ node codigo/abre.mjs
 | `web/` | La página y la lectura de anuncios, que comparten la web y los avisos |
 | `codigo/` | Unión de fuentes, avisos y montaje del flujo |
 | `pruebas/` | Pruebas, con un Telegram y un correo de mentira |
+| `docs/` | Capturas del 29 de diciembre de 2026 |
 
 El código de `web/` y `codigo/` se mete en el flujo con `node codigo/montar.mjs`. Los datos de cada día van en la rama `datos`, que solo guarda el último.
 
