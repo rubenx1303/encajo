@@ -1,0 +1,28 @@
+[
+  {
+    "id": "encajoDiario00001",
+    "name": "Encajo: ofertas de cada mañana",
+    "active": false,
+    "settings": { "executionOrder": "v1" },
+    "nodes": [
+      { "id": "1", "name": "Empezar", "type": "n8n-nodes-base.manualTrigger", "typeVersion": 1, "position": [0, 100], "parameters": {} },
+      { "id": "2", "name": "Ofertas de Murcia", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [240, 0], "retryOnFail": true, "maxTries": 3, "waitBetweenTries": 3000, "onError": "continueRegularOutput",
+        "parameters": { "url": "https://sefapps.carm.es/sefApps/rest/ofertas/ofertas", "options": { "timeout": 30000, "response": { "response": { "responseFormat": "text", "outputPropertyName": "texto" } } } } },
+      { "id": "3", "name": "Ofertas de EURES", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [480, 0], "retryOnFail": true, "maxTries": 3, "waitBetweenTries": 3000, "onError": "continueRegularOutput",
+        "parameters": { "method": "POST", "url": "https://europa.eu/eures/api/jv-searchengine/public/jv-search/search", "sendBody": true, "specifyBody": "json", "jsonBody": "{\"resultsPerPage\":50,\"page\":1,\"sortSearch\":\"MOST_RECENT\",\"keywords\":[],\"publicationPeriod\":null,\"occupationUris\":[],\"skillUris\":[],\"requiredExperienceCodes\":[],\"positionScheduleCodes\":[],\"sectorCodes\":[],\"educationAndQualificationLevelCodes\":[],\"positionOfferingCodes\":[],\"locationCodes\":[\"es\"],\"euresFlagCodes\":[],\"otherBenefitsCodes\":[],\"requiredLanguages\":[],\"minNumberPost\":null,\"sessionId\":\"encajo\"}", "options": { "timeout": 30000, "response": { "response": { "responseFormat": "text", "outputPropertyName": "texto" } } } } },
+      { "id": "4", "name": "Ya vistas", "type": "n8n-nodes-base.readWriteFile", "typeVersion": 1, "position": [720, 0], "alwaysOutputData": true, "onError": "continueRegularOutput",
+        "parameters": { "operation": "read", "fileSelector": "/home/node/.n8n-files/vistas.json", "options": {} } },
+      { "id": "5", "name": "Quedarse con las nuevas", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [960, 0],
+        "parameters": { "jsCode": "const lee = n => { try { return JSON.parse($(n).first().json.texto); } catch { return null; } };\nlet vistas = [];\ntry { vistas = JSON.parse((await this.helpers.getBinaryDataBuffer(0, 'data')).toString('utf8')).ids; } catch {}\nconst murcia = (lee('Ofertas de Murcia') || []).map(o => ({ id: 'mu' + o.numeroOferta, titulo: o.descripcion }));\nconst eures = (lee('Ofertas de EURES')?.jvs || []).map(o => ({ id: 'eu' + o.id, titulo: o.title }));\nconst todas = [...murcia, ...eures], antes = new Set(vistas), nuevas = todas.filter(o => !antes.has(o.id));\nconst r = { murcia: murcia.length, eures: eures.length, conocidas: vistas.length, nuevas: nuevas.length, ejemplo: nuevas.slice(0, 3).map(o => o.titulo), ids: todas.map(o => o.id) };\nreturn [{ json: r, binary: { data: await this.helpers.prepareBinaryData(Buffer.from(JSON.stringify(r, null, 1)), 'vistas.json', 'application/json') } }];" } },
+      { "id": "6", "name": "Guardar", "type": "n8n-nodes-base.readWriteFile", "typeVersion": 1, "position": [1200, 0],
+        "parameters": { "operation": "write", "fileName": "/home/node/.n8n-files/vistas.json", "dataPropertyName": "data", "options": {} } }
+    ],
+    "connections": {
+      "Empezar": { "main": [[{ "node": "Ofertas de Murcia", "type": "main", "index": 0 }]] },
+      "Ofertas de Murcia": { "main": [[{ "node": "Ofertas de EURES", "type": "main", "index": 0 }]] },
+      "Ofertas de EURES": { "main": [[{ "node": "Ya vistas", "type": "main", "index": 0 }]] },
+      "Ya vistas": { "main": [[{ "node": "Quedarse con las nuevas", "type": "main", "index": 0 }]] },
+      "Quedarse con las nuevas": { "main": [[{ "node": "Guardar", "type": "main", "index": 0 }]] }
+    }
+  }
+]

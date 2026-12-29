@@ -1,0 +1,31 @@
+name: diario
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: diario
+jobs:
+  n8n:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ejecutar el flujo de n8n
+        run: |
+          mkdir -p casa && sudo chown -R 1000:1000 casa datos
+          docker run --rm --entrypoint sh \
+            -e N8N_DIAGNOSTICS_ENABLED=false -e N8N_VERSION_NOTIFICATIONS_ENABLED=false \
+            -v "$PWD/casa:/home/node/.n8n" -v "$PWD/datos:/home/node/.n8n-files" -v "$PWD/n8n:/flujos:ro" \
+            docker.n8n.io/n8nio/n8n:2.50.21 -c 'n8n import:workflow --input=/flujos/encajo.json && n8n execute --id=encajoDiario00001 > /home/node/.n8n/salida.txt 2>&1; echo "codigo $?"; tail -c 1500 /home/node/.n8n/salida.txt'
+          sudo chown -R "$USER" casa datos
+      - name: Comprobar el resultado
+        run: |
+          test -n "$(find datos/vistas.json -mmin -10)"
+          jq '{murcia, eures, conocidas, nuevas, ejemplo}' datos/vistas.json
+          jq -e '.murcia > 0 and .eures > 0' datos/vistas.json
+      - name: Guardar lo ya visto
+        run: |
+          git config user.name rubenx1303
+          git config user.email 266533211+rubenx1303@users.noreply.github.com
+          git add datos
+          git diff --cached --quiet || { git commit -qm "Ofertas vistas hoy"; git push -q; }
