@@ -1,6 +1,7 @@
 import { RAMAS, RAMA_DE } from "./ramas.js";
 import { HABILIDADES } from "./habilidades.js";
-import { PIDE, llano, sinBarra, oficios, ramasDe, pide, sabe, anos } from "./lee.js";
+import { PIDE, llano } from "./lee.js";
+import { leeCurriculum } from "./curriculum.js";
 import { PERFIL, OTROS, alLado, tiene, faltan, claro, encaja, ramas, TODA, otrosSitios, entiende, alcance, delTrabajo, busca, tiempo, dinero } from "./encaja.js";
 import { SIN_SECTOR } from "./sectores.js";
 const $ = s => document.querySelector(s), el = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h.flat().filter(x => x != null && x !== "")); return e; };
@@ -15,6 +16,7 @@ const guarda = () => { try { localStorage.setItem(p.practicas ? "encajo-practica
 function modo(practicas) { if (p.practicas === practicas) return; [p, q] = [{ ...q, tengo: p.tengo, anos: p.anos }, p]; todo = {}; history.replaceState(null, "", practicas ? "#practicas" : location.pathname); rellena(); nuevo(); }
 const cambia = (l, x) => l.includes(x) ? l.filter(y => y !== x) : [...l, x], junta = (L, f) => { const c = {}; for (const o of L) for (const x of f(o)) c[x] = (c[x] || 0) + 1; return c; };
 const boton = (texto, n, puesto, al, clase = "op") => el("button", { type: "button", className: clase, ariaPressed: String(puesto), onclick: al }, texto, n == null ? "" : el("span", { textContent: num(n) }));
+const TODO_LO_QUE_PIDEN = [...new Set([...PIDE.map(x => x[0]), ...Object.values(HABILIDADES).flatMap(h => Object.keys(h.titulos || {}))])].sort((a, b) => a.localeCompare(b, "es"));
 const nombre = r => r.split(" | ").map((x, i) => i ? x.replace(/^Título/, "título") : x).join(" o ");
 function ponRama(r) { p.rama = p.rama === r ? "" : r; p.trabajos = []; p.sabe = []; p.palabra = ""; todo = {}; $("#de").value = ""; nuevo(); }
 const chip = r => el("button", { type: "button", className: "chip", textContent: nombre(r), ariaPressed: String(tiene(r, p)), title: tiene(r, p) ? "Lo tienes. Toca para quitarlo" : "Toca si lo tienes", onclick: () => { p.tengo = tiene(r, p) ? p.tengo.filter(x => tiene(r, { tengo: p.tengo.filter(y => y !== x) }) && !r.split(" | ").includes(x)) : [...p.tengo, r.split(" | ")[0]]; pinta(); } });
@@ -62,7 +64,7 @@ function pinta() { guarda();
   $("#lista").replaceChildren(...L.slice(0, ver).flatMap(o => { const c = !p.donde || o.p === p.donde ? 0 : o.p && o.p !== TODA ? 1 : 2, t = p.donde && orden && c !== antes ? [el("h3", { className: "grupo", textContent: TIT[c] })] : []; antes = c; return [...t, ficha(o)]; })); $("#mas").hidden = L.length <= ver;
   const F = otrosSitios(p); $("#fuera").hidden = !F.que; $("#fueraQue").textContent = `Más ofertas de ${F.que}`; $("#sitios").replaceChildren(...F.sitios.map(([n, u]) => el("a", { className: "op", href: u, target: "_blank", rel: "noopener noreferrer", textContent: n })));
   const c = junta(L, o => o.si.filter(r => !tiene(r, p)).map(r => r.split(" | ")[0])), top = Object.keys(c).filter(r => c[r] >= Math.max(L.length > 20 ? 2 : 1, L.length * .02)).sort((a, b) => c[b] - c[a]).slice(0, Math.max(4, 9 - p.tengo.length));
-  $("#ayuda").textContent = p.tengo.length ? "En verde, lo tuyo. Toca para quitar o añadir." : top.length ? "Toca lo que tengas. Es lo que más piden en estas ofertas." : "Elige un trabajo y saldrá lo que más piden."; $("#tengo").replaceChildren(...[...p.tengo, ...top].map(chip)); }
+  $("#ayuda").textContent = p.tengo.length ? "En verde, lo tuyo. Toca para quitar o añadir." : top.length ? "Toca lo que tengas. Es lo que más piden en estas ofertas." : "Elige un trabajo y saldrá lo que más piden."; $("#otra").replaceChildren(el("option", { value: "", textContent: "Añadir otra cosa" }), ...TODO_LO_QUE_PIDEN.filter(x => !p.tengo.includes(x)).map(x => el("option", { value: x, textContent: x }))); $("#tengo").replaceChildren(...[...p.tengo, ...top].map(chip)); }
 
 function rellena() { for (const k of ["donde", "sueldo", "anos"]) $("#" + k).value = p[k]; for (const k of ["lado", "remoto", "media", "catalan", "ingles"]) $("#" + k).checked = p[k]; $("#de").value = p.palabra; }
 $("#busca").onsubmit = e => { e.preventDefault(); const t = $("#de").value.trim(); if (t) { const x = entiende(t); if (x.rama !== p.rama) p.sabe = []; Object.assign(p, x); if (!x.palabra) $("#de").value = ""; } else if (p.palabra) p.palabra = ""; nuevo(); };
@@ -72,10 +74,22 @@ for (const k of ["lado", "remoto", "media", "catalan", "ingles"]) $("#" + k).onc
 $("#orden").onchange = nuevo; $("#mas").onclick = () => { ver += 20; pinta(); }; addEventListener("hashchange", () => modo(location.hash === "#practicas")); $("#soloNo").onclick = () => { p.empresa = p.sector = ""; nuevo(); }; $("#mTodo").onclick = () => modo(false); $("#mPrac").onclick = () => modo(true); $("#borrar").onclick = () => { p = { ...(p.practicas ? PRACTICAS : PERFIL) }; $("#cv").value = $("#leido").textContent = ""; rellena(); nuevo(); scrollTo(0, 0); };
 $("#copiar").onclick = async () => { const t = JSON.stringify(p); try { await navigator.clipboard.writeText(t); $("#copiado").textContent = "Copiado. Pégalo en tu copia del proyecto, como dicen las instrucciones."; } catch { $("#copiado").textContent = t; } };
 // El currículum se lee aquí mismo, en el navegador.
-$("#leer").onclick = () => { const t = $("#cv").value; if (t.trim().length < 20) return $("#leido").textContent = "Pega primero el texto.";
-  const frases = t.split(/[\n.;,]+/), c = junta(frases, f => oficios(f)), o = Object.keys(c).sort((a, b) => c[b] - c[a])[0], rama = o ? RAMA_DE[o] : "", [a, b] = pide(t, rama ? [rama] : []), n = anos(t), pr = [...$("#donde").options].map(x => x.value).filter(Boolean).find(x => new RegExp(`\\b${llano(x)}\\b`).test(llano(t)));
-  p.tengo = [...new Set([...a, ...b].flatMap(r => r.split(" | ")))]; if (o) Object.assign(p, { rama, trabajos: [o], palabra: "", sabe: sabe(t, [rama]) }); if (pr) p.donde = pr; if (n != null) p.anos = n === 0 ? 0 : n <= 1 ? 1 : n <= 3 ? 3 : 99;
-  rellena(); nuevo(); $("#leido").textContent = "Hecho. Revisa que esté bien: " + ([o, pr, n ? tiempo(n) : "", ...p.tengo, ...p.sabe].filter(Boolean).join(", ") || "no he reconocido nada") + "."; };
+const di = t => { $("#leido").textContent = t; };
+function usa(texto) { const c = leeCurriculum(texto, [...$("#donde").options].map(x => x.value).filter(Boolean)); if (!c.trabajos.length && !c.tengo.length && !c.donde && c.anos == null) return di("No he reconocido nada en ese texto. Rellénalo a mano: elige un trabajo y toca lo que tengas.");
+  p.tengo = c.tengo; if (c.donde) p.donde = c.donde; if (c.anos != null) p.anos = c.anos === 0 ? 0 : c.anos <= 1 ? 1 : c.anos <= 3 ? 3 : 99;
+  if (c.trabajos.length) Object.assign(p, { rama: c.rama, trabajos: c.trabajos, palabra: "", sabe: [] }); Object.assign(p, { empresa: "", sector: "" });
+  // Prácticas hay pocas: si con ese trabajo no queda ninguna, se enseñan todas y ya se ordenan por lo que encaja.
+  if (p.practicas && !busca(O, p).length) { p.trabajos = []; if (!busca(O, p).length) p.rama = ""; if (!busca(O, p).length) p.donde = ""; }
+  todo = {}; rellena(); nuevo(); const falta = [!c.trabajos.length && "tu trabajo", !c.donde && "dónde vives", c.anos == null && "cuánta experiencia tienes"].filter(Boolean);
+  const n = Math.round(c.anos), exp = c.anos == null ? "" : c.anos === 0 ? "sin experiencia" : c.anos < 1 ? "menos de 1 año" : n === 1 ? "1 año, más o menos" : `unos ${n} años`;
+  const visto = [["Trabajo", c.trabajos.join(", ")], ["Provincia", c.donde], ["Experiencia", exp], ["Tienes", c.tengo.join(", ")]].filter(x => x[1]).map(([k, v]) => el("span", {}, `${k}: ${v}`));
+  $("#leido").replaceChildren(el("b", { textContent: "Hecho. Revisa que esté bien." }), ...visto, ...(falta.length ? [el("span", {}, `No he visto ${falta.join(" ni ")}: ponlo a mano.`)] : [])); }
+$("#leer").onclick = () => { const t = $("#cv").value; if (t.trim().length < 20) return di("Pega primero el texto."); usa(t); };
+async function sube(f) { if (!f) return; di("Leyendo tu currículum…"); try { const { textoDe } = await import("./archivo.js"); usa(await textoDe(f)); } catch (e) { di(e.aviso ? e.message : "No he podido leer ese archivo. Prueba con otro o pega el texto."); } $("#archivo").value = ""; $("#subir").scrollIntoView({ block: "nearest" }); }
+$("#archivo").onchange = e => { $("#subir").scrollIntoView({ block: "center" }); sube(e.target.files[0]); }; $("#subeYa").onclick = () => $("#archivo").click();
+// También se puede soltar encima. Si cae fuera, que el navegador no se vaya de la página.
+for (const n of ["dragover", "drop"]) addEventListener(n, e => { if (![...e.dataTransfer.types].includes("Files")) return; e.preventDefault(); if (n === "drop") { $("#subir").scrollIntoView({ block: "center" }); sube(e.dataTransfer.files[0]); } });
+$("#otra").onchange = e => { if (e.target.value) p.tengo = [...new Set([...p.tengo, e.target.value])]; pinta(); };
 
 try { O = (await (await fetch("ofertas.json")).json()).filter(o => !o.z || o.z >= HOY); } catch { $("#total").textContent = "No se han podido cargar las ofertas"; $("#guia").textContent = "Vuelve a cargar la página en un rato."; throw new Error("sin ofertas"); }
 $("#todos").append(...[...Object.keys(RAMA_DE), ...Object.keys(RAMAS)].filter((x, i, l) => l.indexOf(x) === i).map(value => el("option", { value })));

@@ -17,6 +17,14 @@ En la página eliges rama, trabajo y habilidades. Las opciones salen de los prop
 
 Debajo salen enlaces a Google, InfoJobs, LinkedIn, Indeed, Adzuna, Talent.com y Jooble con tu misma búsqueda ya hecha.
 
+### Tu perfil
+
+Lo más rápido es **Subir mi currículum**: vale un PDF, un Word (`.docx`), un LibreOffice (`.odt`) o un texto. Se lee en el propio navegador y no se envía a ningún sitio. Saca tu trabajo, tu provincia, tu experiencia (sumando las fechas de cada empleo) y los carnés, títulos e idiomas que tienes. Después enseña lo que ha entendido para que lo revises.
+
+También se puede hacer a mano: elige un trabajo y toca en **Lo que tengo** lo que sea tuyo.
+
+No puede leer los PDF que son una foto escaneada ni los Word antiguos (`.doc`). Si no encuentra algún dato, lo dice y no se lo inventa. Los PDF se leen con [PDF.js](https://mozilla.github.io/pdf.js/), de Mozilla (licencia Apache 2.0, en `web/pdfjs-LICENSE.txt`).
+
 ### Prácticas
 
 El botón **Prácticas** enseña solo becas, prácticas y contratos formativos, con las empresas que las ofrecen agrupadas por sector. El sector de cada empresa está puesto a mano en `web/sectores.js`; las que no están ahí solo se clasifican si su nombre lo dice (un hotel, un ayuntamiento), y si no, van a «Otras empresas». Tiene su propia búsqueda, y si copias tu perfil desde ahí, los avisos serán solo de prácticas.
