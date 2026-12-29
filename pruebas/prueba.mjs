@@ -1,6 +1,6 @@
 // Pruebas de lo que más daño haría si fallara: leer mal un anuncio, avisar de más o callarse.
 import test from "node:test"; import assert from "node:assert/strict";
-import { oficios, ramasDe, pide, sabe, anos, sueldo, plazo, extracto, practicas } from "../web/lee.js";
+import { oficios, ramasDe, pide, sabe, herramientas, anos, sueldo, plazo, extracto, practicas } from "../web/lee.js";
 import { PERFIL, busca, encaja, entiende, tiene, faltan, otrosSitios } from "../web/encaja.js";
 import { trata } from "../codigo/trata.js"; import { conAyer, mira, escribe, huella } from "../codigo/avisa.js";
 import { sectorDe, SECTORES } from "../web/sectores.js";
@@ -67,3 +67,11 @@ test("un currículum de informática: dos trabajos, habilidades, y nada de lo qu
 test("las habilidades del currículum ordenan, pero no esconden ofertas", () => { const o = (t, h) => ({ t, o: ["Datos"], h, p: "Madrid", c: "", e: "", si: [], plus: [], a: null, f: "2026-12-20", l: "es", u: t }), L = [o("nada", []), o("una", ["SQL"]), o("dos", ["SQL", "Python"])], p = { ...PERFIL, rama: "Informática y datos", trabajos: ["Datos"], sabe: ["SQL", "Python"] }; assert.deepEqual(busca(L, { ...p, solo: false }).map(x => x.t), ["dos", "una", "nada"]); assert.equal(busca(L, p).length, 2); });
 test("no dice que encajas en un puesto sénior ni en un lenguaje que no conoces", () => { const o = t => ({ t, o: ["Programación"], h: ["SQL"], p: "Madrid", si: ["Inglés"], plus: [], a: .1, f: "2026-12-20", l: "es" }), p = { ...PERFIL, rama: "Informática y datos", tengo: ["Inglés"], anos: 1, sabe: ["SQL", "Python"], solo: false, cv: ["SQL", "Python"] }; assert.ok(!encaja(o("Senior Python Developer"), p)); assert.ok(encaja(o("Senior Python Developer"), { ...p, anos: 99 })); assert.ok(!encaja(o("Java Developer"), p)); assert.ok(encaja(o("Python Developer"), p)); assert.ok(encaja(o("Java Developer"), { ...p, cv: null }), "sin currículum no se sabe qué lenguajes conoce"); assert.deepEqual(busca([o("Java Developer"), o("Python Developer")], p).map(x => x.t), ["Python Developer", "Java Developer"]); });
 test("un business developer vende, no programa", () => { assert.deepEqual(oficios("Business Developer"), ["Comercial"]); assert.deepEqual(oficios("Senior Python Developer"), ["Programación"]); assert.deepEqual(oficios("Data Warehouse Engineer"), ["Datos"]); });
+test("las herramientas que exige un anuncio de informática", () => { const h = t => herramientas(t, ["Informática y datos"]).sort();
+  assert.deepEqual(h("Requisitos imprescindibles: Experiencia avanzada con Apache Spark, Scala y PySpark. Experiencia en Apache Kafka en GCP. Destinos como Cloud SQL."), ["Google Cloud", "Kafka", "Scala", "Spark"]);
+  assert.deepEqual(h("Requisitos: - Python. - SQL. Valorable: - Kafka. - Terraform. Ofrecemos: - Curso de AWS."), ["Python", "SQL"]);
+  assert.deepEqual(h("Requisitos: - Experiencia con Java o Python."), ["Java | Python"]);
+  assert.deepEqual(h("Requirements: - Tools such as Airflow, dbt. - SQL is a big plus."), ["Airflow | dbt"]);
+  assert.deepEqual(h("Nuestro equipo usa Kafka y AWS cada día."), []); assert.deepEqual(herramientas("Requisitos: SQL", ["Hostelería y turismo"]), []); });
+test("no dice que encajas si falta una herramienta que exigen o solo se conoce el título", () => { const o = { t: "Data Engineer", o: ["Datos"], h: ["SQL", "Kafka"], g: ["SQL", "Kafka"], si: [], plus: [], a: .1 }, p = { ...PERFIL, cv: ["SQL"], sabe: ["SQL"] };
+  assert.deepEqual(faltan(o, p), ["Kafka"]); assert.equal(encaja(o, p), false); assert.equal(encaja(o, { ...p, tengo: ["Kafka"] }), true); assert.equal(encaja({ ...o, g: ["Kafka | SQL"] }, p), true); assert.equal(encaja({ ...o, g: ["SQL"], v: 1 }, p), false); assert.equal(encaja({ ...o, g: ["SQL"], t: "Principal Data Engineer" }, p), false); });

@@ -11,14 +11,18 @@ export const alLado = p => (LADO[p] || "").split(",").filter(Boolean);
 // Quien tiene lo de la derecha tiene también lo de la izquierda.
 const SUBE = { ESO: ["Bachillerato", "FP", "Carrera universitaria"], Bachillerato: ["Carrera universitaria"], "Carné B": ["Carné C", "Carné C+E (tráiler)", "Carné D (autobús)", "Carné de camión"], "Carné C": ["Carné C+E (tráiler)"], "Carné de camión": ["Carné C", "Carné C+E (tráiler)"], "CAP": [] };
 // «Bachillerato | FP» vale con uno de los dos.
-export const tiene = (r, p) => r.split(" | ").some(x => p.tengo.includes(x) || (SUBE[x] || []).some(y => p.tengo.includes(y)));
+const conoce = (x, p) => p.sabe.includes(x) || Array.isArray(p.cv) && p.cv.includes(x);
+export const tiene = (r, p) => r.split(" | ").some(x => p.tengo.includes(x) || conoce(x, p) || (SUBE[x] || []).some(y => p.tengo.includes(y)));
 // Lo que dice el título aunque el anuncio no lo pida aparte: que es un puesto sénior o, si se sabe por el currículum, un lenguaje que no conoces.
-const SENIOR = /\bsenior\b(?! living)|\bsr\.? (?=\S+ ?(\S+ )?(engineer|developer|analyst|manager|consultant))|\b(tech|technical|team) lead\b|\blead (?=\S+ ?(\S+ )?(engineer|developer|analyst))|\bstaff (\S+ )?engineer|\bhead of\b|\barchitect\b|\barquitect[oa] (de )?(software|datos|soluciones|cloud|sistemas)/, TECNICA = Object.entries(HABILIDADES["Informática y datos"].sabe);
+const SENIOR = /\bsenior\b(?! living)|\bsr\.? (?=\S+ ?(\S+ )?(engineer|developer|analyst|manager|consultant))|\b(tech|technical|team) lead\b|\blead (?=\S+ ?(\S+ )?(engineer|developer|analyst))|\bstaff (\S+ )?engineer|\bhead of\b|\bprincipal (?=\S+ ?(\S+ )?(engineer|developer|analyst|consultant|architect|scientist))|\barchitect\b|\barquitect[oa] (de )?(software|datos|soluciones|cloud|sistemas)/, TECNICA = Object.entries(HABILIDADES["Informática y datos"].sabe);
 const T_LLANO = new WeakMap();
-export function deTitulo(o, p) { let t = T_LLANO.get(o); if (t == null) T_LLANO.set(o, t = llano(o.t)); return [...(p.anos < 99 && SENIOR.test(t) ? ["Puesto sénior"] : []), ...(Array.isArray(p.cv) ? TECNICA.filter(([n, r]) => !p.cv.includes(n) && !p.sabe.includes(n) && r.test(t) && ramas(o).includes("Informática y datos")).map(([n]) => n) : [])]; }
-export const faltan = (o, p) => [...o.si.filter(r => !tiene(r, p)), ...deTitulo(o, p), ...((o.a ?? 0) > p.anos ? ["experiencia"] : [])];
-export const claro = o => o.si.length > 0 || o.a != null; // el anuncio dice algo de lo que pide
-export const encaja = (o, p) => claro(o) && !faltan(o, p).length;
+export function deTitulo(o, p) { let t = T_LLANO.get(o); if (t == null) T_LLANO.set(o, t = llano(o.t)); return [...(p.anos < 99 && SENIOR.test(t) ? ["Puesto sénior"] : []), ...(Array.isArray(p.cv) ? TECNICA.filter(([n, r]) => !tiene(n, p) && !(o.g || []).includes(n) && r.test(t) && ramas(o).includes("Informática y datos")).map(([n]) => n) : [])]; }
+// Todo lo que pide: títulos, carnés e idiomas (si) y herramientas de informática (g).
+export const exige = o => o.g?.length ? [...o.si, ...o.g] : o.si;
+export const faltan = (o, p) => [...exige(o).filter(r => !tiene(r, p)), ...deTitulo(o, p), ...((o.a ?? 0) > p.anos ? ["experiencia"] : [])];
+export const claro = o => exige(o).length > 0 || o.a != null; // el anuncio dice algo de lo que pide
+// De las que solo se conoce el título (v) no se puede decir.
+export const encaja = (o, p) => claro(o) && !o.v && !faltan(o, p).length;
 export const ramas = o => o.o.length ? [...new Set(o.o.map(n => RAMA_DE[n]))] : [OTROS];
 
 // Lo que se escribe a mano: el nombre de una rama, de un trabajo o cualquier palabra.
@@ -39,8 +43,10 @@ export function delTrabajo(O, p) { const W = raices(p.palabra);
 export function busca(O, p, orden = "encaje") { const W = p.trabajos.length ? raices(p.palabra) : [];
   const L = delTrabajo(alcance(O, p), p).filter(o => !p.sabe.length || p.solo === false || p.sabe.some(h => o.h.includes(h)));
   const cerca = o => !p.donde || o.p === p.donde ? 0 : o.p && o.p !== TODA ? 1 : 2, comun = o => p.sabe.filter(h => o.h.includes(h)).length;
-  const nivel = o => { const n = faltan(o, p).length; return claro(o) && !n ? 0 : !claro(o) ? 2 : n === 1 ? 1 : 3; };
-  const N = new Map(L.map(o => [o, [cerca(o), -cuantas(o, W), nivel(o) === 3 || (o.a ?? 0) - p.anos >= 3 ? 1 : 0, deTitulo(o, p).length, -comun(o), nivel(o), o.s ? 0 : 1]]));
+  const nivel = o => { const n = faltan(o, p).length; return encaja(o, p) ? 0 : !claro(o) || o.v && !n ? 2 : n === 1 ? 1 : 3; };
+  // Lejos: faltan varias cosas, muchos años o más herramientas de las que sabes.
+  const lejos = o => { const g = o.g || [], n = g.filter(x => !tiene(x, p)).length; return faltan(o, p).length - n > 1 || (o.a ?? 0) - p.anos >= 3 || n > 1 && n > g.length - n; };
+  const N = new Map(L.map(o => [o, [cerca(o), -cuantas(o, W), lejos(o) ? 1 : 0, deTitulo(o, p).length, -comun(o), nivel(o), o.s ? 0 : 1]]));
   const dif = (a, b) => { const x = N.get(a), y = N.get(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return b.f.localeCompare(a.f); };
   return L.sort((a, b) => orden === "sueldo" ? (b.s?.[1] || 0) - (a.s?.[1] || 0) || dif(a, b) : orden === "fecha" ? b.f.localeCompare(a.f) || dif(a, b) : dif(a, b)); }
 // La misma búsqueda en portales que no dejan leer sus anuncios: solo se da el enlace. Aquí, cómo se escribe cada trabajo allí.

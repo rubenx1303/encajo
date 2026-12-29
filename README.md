@@ -29,7 +29,9 @@ También se puede hacer a mano: elige un trabajo y toca en **Lo que tengo** lo q
 
 No puede leer los PDF que son una foto escaneada ni los Word antiguos (`.doc`). Si no encuentra algún dato, lo dice y no se lo inventa. Los estudios que están a medias no los cuenta.
 
-Con el currículum, primero salen las ofertas que piden más cosas que sabes hacer, sin esconder las demás. Y no dice que encajas si el título pide un lenguaje de programación que no conoces o es un puesto sénior y tienes tres años de experiencia o menos.
+Con el currículum, primero salen las ofertas que piden más cosas que sabes hacer, sin esconder las demás. Y no dice que encajas si es un puesto sénior y tienes tres años de experiencia o menos.
+
+En informática, las herramientas que el anuncio exige (Python, Kafka, AWS…) cuentan como requisito; las que solo valora o nombra de pasada, no. «Java o Python» vale con una de las dos.
 
 Los PDF se leen con [PDF.js](https://mozilla.github.io/pdf.js/), de Mozilla (licencia Apache 2.0, en `web/pdfjs-LICENSE.txt`).
 

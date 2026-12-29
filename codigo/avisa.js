@@ -1,5 +1,5 @@
 // Decide qué ofertas nuevas merecen un aviso y escribe los mensajes.
-import { PERFIL, busca, encaja, claro, dinero, tiempo } from "../web/encaja.js";
+import { PERFIL, busca, encaja, exige, claro, dinero, tiempo } from "../web/encaja.js";
 const DIA = 864e5, MAX = 10;
 // Huella corta de cada anuncio: así se recuerda lo ya visto sin guardar qué busca nadie.
 export const huella = s => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
@@ -25,7 +25,7 @@ export function mira(ofertas, ayer, vistas, perfil, hoy, prueba) {
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const enlace = u => /^https?:\/\//.test(u) ? esc(u) : "";
 const nombre = r => r.split(" | ").join(" o ");
-function lineas(o, p) { const donde = !o.p ? o.r ? "En remoto" : "El anuncio dice dónde" : (o.c && o.c !== o.p ? `${o.c}, ${o.p}` : o.p) + (o.r ? ", en remoto" : ""), pide = [...o.si.map(nombre), o.a ? `${tiempo(o.a)} de experiencia` : ""].filter(Boolean);
+function lineas(o, p) { const donde = !o.p ? o.r ? "En remoto" : "El anuncio dice dónde" : (o.c && o.c !== o.p ? `${o.c}, ${o.p}` : o.p) + (o.r ? ", en remoto" : ""), pide = [...exige(o).map(nombre), o.a ? `${tiempo(o.a)} de experiencia` : ""].filter(Boolean);
   return [donde + (o.e ? `. ${o.e}` : ""), o.s ? `${dinero(o)} ${o.n ? "netos " : ""}al mes` : "No dice el sueldo", encaja(o, p) ? "Parece que encajas." + (pide.length ? ` Piden: ${pide.join(", ")}` : " No piden experiencia") : o.v ? "Mira en el anuncio qué piden y si sigue abierta" : "Mira en el anuncio qué piden"].map((x, i) => i === 1 && o.z ? `${x}. Plazo hasta el ${+o.z.slice(8)}/${+o.z.slice(5, 7)}` : x); }
 
 export function escribe({ elegidas, total, saluda }, perfil) {

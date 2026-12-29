@@ -36,6 +36,21 @@ export function pide(t, ramas = []) { const x = llano(t), si = [], plus = [], L 
 // Lo que se sabe hacer: solo con las palabras de su rama.
 export const sabe = (t, ramas) => { const x = llano(t).replace(/conveni\S* (colectiv|collectiu)[^.;]{0,500}|\b(formaciones|certificaciones|acuerdos con)\b[^.;]{0,300}/g, " "); // ni el convenio ni los cursos que regalan dicen qué se hace
   return [...new Set(ramas.flatMap(r => Object.entries(HABILIDADES[r]?.sabe || {}).filter(([, e]) => e.test(x)).map(([n]) => n)))]; };
+// Las herramientas de informática que el anuncio exige, no las que solo nombra o valora. «Java o Python» es una sola: vale con cualquiera.
+const TECNICAS = Object.entries(HABILIDADES["Informática y datos"].sabe).filter(([n]) => !["APIs", "Git", "Soporte a usuarios", "Windows y redes", "Machine learning", "Inteligencia artificial generativa"].includes(n));
+const EXIGE = /requisit\S*|requirements?|requerid\S*|imprescindible\S*|must.have|qualifications|(que|a quien) (es lo que )?(buscamos|necesitamos|pedimos|esperamos|valoramos)|(lo )?que (necesitas|esperamos|tienes que|debes) |what (you|we)\S* (\S+ )?(need|bring|look)|you (have|bring)\b|about you\b|sobre ti\b|(tu|your) (perfil|profile)|perfil (requerido|buscado|que buscamos)|stack (tecnologico )?(requerido|obligatorio)/g,
+  VALORA = /va[lr]orable\S*|deseable\S*|se valora\S*|valoraremos|(?<!que (es lo que )?)valoramos|nice.to.have|bonus|preferred|preferib\S*|puntos extra|sera un plus|(is|are|as) a plus|merits?\b/g, OTRA = /funciones|responsabilidades|responsibilities|tareas|que haras|tu dia a dia|what you\S* (will )?do|your role|tu rol|tu mision|(que )?(te )?ofrecemos|we offer|what we offer|beneficios|benefits|(you.?ll|you will) (learn|get)|aprenderas|enhance your|sobre nosotros|about us|quienes somos|who we are/g;
+const SABER = /experiencia|experience|conocimiento|knowledge|dominio|dominar|manejo|proficien|expertise|fluen|solid[ao]s?\b|avanzad|se requiere|necesari|hands.on/;
+export function herramientas(t, ramas) { if (!ramas.includes("Informática y datos")) return []; const x = llano(t).replace(/\be\.? ?g\.,?/g, "such as").replace(/\bi\.e\./g, "ie").replace(/cloud sql/g, "cloudsql"), H = [];
+  const ult = (r, i) => { let u = -1; for (const m of x.slice(Math.max(0, i - 1500), i).matchAll(r)) u = m.index; return u; };
+  for (const [n, r] of TECNICAS) for (const m of x.matchAll(new RegExp(r.source, "g"))) { const i = m.index, fin = i + m[0].length, e = ult(EXIGE, i), v = ult(VALORA, i), o = ult(OTRA, i), frase = x.slice(Math.max(0, i - 200), i).split(/[.;!?](?= )/).pop();
+    const pide = v > e && v > o ? false : e > o ? true : SABER.test(frase); if (pide && !soloValora(x, i, fin) && !/^[^.;]{0,60}(va[lr]orable|deseable|nice to have|a plus\b|se valora|opcional|(big|huge|strong|nice|great|definite|significant|real|clear|an?) (plus|advantage|bonus|asset)\b|un plus|una ventaja)/.test(x.slice(fin, fin + 110))) H.push([i, fin, n]); }
+  H.sort((a, b) => a[0] - b[0]); const G = []; let run = [], o = false; const cierra = fin => { if (!run.length) return; const L = [...new Set(run)]; if (o || fin != null && /^[^.;]{0,30}( o | u | or |\/)(similar|equivalente|otr[ao]|other)/.test(x.slice(fin, fin + 60))) G.push(L); else for (const n of L) G.push([n]); run = []; o = false; };
+  H.forEach(([i, , n], k) => { if (k) { const h = i < H[k - 1][1] ? "/" : x.slice(H[k - 1][1], i); if (h.length > 40 || /[.;:!?] | - /.test(h)) cierra(H[k - 1][1]); else if (/\b(o|u|or|y\/o|and\/or)\b|\//.test(h)) o = true; }
+    // «Herramientas como Spark, Kafka y Airflow» son ejemplos.
+    if (!run.length && /\b(such as|like|como|tipo|similar to|por ejemplo|including)\b[^.;:]{0,40}$/.test(x.slice(Math.max(0, i - 60), i)) && !/experiencia como[^.;]{0,40}$/.test(x.slice(Math.max(0, i - 60), i))) o = true; run.push(n); }); cierra(H.at(-1)?.[1]);
+  // Si sabiendo una ya vale, no se piden también las demás por separado.
+  const solas = new Set(G.filter(g => g.length === 1).map(g => g[0])); return [...new Set([...solas, ...G.filter(g => g.length > 1 && !g.some(n => solas.has(n))).map(g => g.sort().join(" | "))])]; }
 export const ramasDe = o => [...new Set(o.map(n => RAMA_DE[n]))];
 export const oficios = t => trabajos(sinBarra(t));
 const NUM = { un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5 };

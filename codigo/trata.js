@@ -1,6 +1,6 @@
 // Une las ofertas de todas las fuentes, las deja iguales y quita las repetidas.
 // No guarda el anuncio entero ni los datos de contacto: solo lo que hace falta para comparar, dos o tres frases y el enlace.
-import { llano, oficios, ramasDe, pide, sabe, anos, sueldo, alMes, plazo, extracto, practicas } from "../web/lee.js";
+import { llano, oficios, ramasDe, pide, sabe, herramientas, anos, sueldo, alMes, plazo, extracto, practicas } from "../web/lee.js";
 import { TODA } from "../web/encaja.js";
 import { PUEBLOS } from "./pueblos.js";
 import { sectorDe } from "../web/sectores.js";
@@ -28,7 +28,7 @@ function ficha(o, texto) {
   const t = titulo(o.titulo), todo = t + ". " + texto, of = oficios(t), ramas = ramasDe(of), [si, plus] = pide(todo, ramas), x = llano(texto), b = practicas(o.titulo, texto);
   // En unas prácticas, o en un oficio que exige carrera, no haber encontrado el título no quiere decir que no lo pidan.
   let a = o.a ?? anos(texto); if (!a && !si.length && (b || /terapeut|medic[oa]|enfermer|infermer|abogad|advocat|arquitect|psicolog|farmaceutic|ingenier|enginyer|maestr|mestre|profesor|professor|veterinari|odontolog|dentista|logoped|trabajador\S* social/.test(llano(t)))) a = null;
-  return { q: new Set(x.match(/[a-z]{5,}/g) || []), t, o: of, h: sabe(todo, ramas), p: o.p || "", c: lugar(o.c), e: o.e || "", k: sectorDe(o.e), s: normal(o.s || sueldo(texto)),
+  return { q: new Set(x.match(/[a-z]{5,}/g) || []), t, o: of, h: sabe(todo, ramas), g: herramientas(todo, ramas), p: o.p || "", c: lugar(o.c), e: o.e || "", k: sectorDe(o.e), s: normal(o.s || sueldo(texto)),
     n: !o.s && /\d ?(€|euros?)( \S+){0,3} net[oa]s?\b|\bnet[oa]s?( \S+){0,3} \d[\d.,]+ ?(€|euro)/.test(x) ? 1 : 0,
     a, si, plus, r: o.r ? 1 : 0, l: lengua(todo),
     j: /jornada (laboral )?(a tiempo )?parcial|media jornada|tiempo parcial|temps parcial|\b(1\d|2\d) horas semanales/i.test(texto) ? "Media jornada" : /jornada (laboral )?(a tiempo )?completa|tiempo completo/i.test(texto) ? "Jornada completa" : "",
