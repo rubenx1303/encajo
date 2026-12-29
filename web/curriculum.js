@@ -14,8 +14,10 @@ export function vive(lineas, provincias) {
 
 const APARTADO = [
   ["trabajo", /^(mi |mis )?(experiencias?|trayectoria|historial|vida)( ?(laboral|profesional|previa|relevante|y))*$|^(work |professional |employment )?(experience|history)$|^(experiencia|trajectoria) (laboral|professional)$/],
-  ["otro", /^(mi |mis )?(formacio\S*|estudios|educacio\S*|education|titulaciones|datos|idiomas?|idiomes|languages?|habilidades|aptitudes|competencias?|competencies|skills|cursos|certificados|certificaciones|informatica|conocimientos|otros|intereses|aficiones|hobbies|referencias|perfil|resumen|sobre mi|contacto|voluntariado|objetivo|extracto|carnets?|permisos?)( ?(academic\S*|complementari\S*|reglad\S*|personal\S*|de interes|de contacto|profesional\S*|tecnic\S*|digitales|clave|informatic\S*|y|e|de|conducir|adicional\S*|idiomas|cursos|certificaciones|habilidades|competencias|conocimientos|titulos|datos|interes))*$/]];
-export function apartados(lineas) { const A = { inicio: [], trabajo: [], otro: [] }; let en = "inicio"; for (const l of lineas) { const x = llano(l).replace(/[:.\-_=•|*]+/g, " ").replace(/\s+/g, " ").trim(), h = x.length < 50 && APARTADO.find(([, r]) => r.test(x)); if (h) en = h[0]; else A[en].push(l); } return A; }
+  ["proyecto", /^(mi |mis )?(proyectos?|portfolio|portafolio|publicaciones)( ?(propios|destacados|personales|web|de datos|publicad\S*|y|portfolio))*$/],
+  ["otro", /^(mi |mis )?(formacio\S*|estudios|educacio\S*|education|titulaciones|datos|idiomas?|idiomes|languages?|habilidades|aptitudes|competencias?|competencies|skills|cursos|certificados|certificaciones|informatica|conocimientos|otros|intereses|aficiones|hobbies|referencias|perfil|resumen|sobre mi|contacto|voluntariado|objetivo|extracto|carnets?|permisos?)( ?(propios|destacados|web|publicad\S*|academic\S*|complementari\S*|reglad\S*|personal\S*|de interes|de contacto|profesional\S*|tecnic\S*|digitales|clave|informatic\S*|y|e|de|conducir|adicional\S*|idiomas|cursos|certificaciones|habilidades|competencias|conocimientos|titulos|datos|interes))*$/]];
+export function apartados(lineas) { const A = { inicio: [], trabajo: [], proyecto: [], otro: [] }; let en = "inicio"; for (const l of lineas) { const x = llano(l).replace(/[:.\-_=•|*]+/g, " ").replace(/\s+/g, " ").trim(), may = l === l.toUpperCase() && /\p{L}{4}/u.test(l), h = x.length < 50 && (APARTADO.find(([, r]) => r.test(x)) || may && (/^experiencia/.test(x) ? ["trabajo"] : /^proyectos/.test(x) ? ["proyecto"] : /^(formacion|competencias|habilidades|estudios|idiomas|conocimientos|cursos)\b/.test(x) ? ["otro"] : null)); // en mayúsculas: «EXPERIENCIA Y WEBS PUBLICADAS»
+    if (h) en = h[0]; else A[en].push(l); } return A; }
 
 const MES = "ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic".split("|"), EN = { jan: 0, apr: 3, aug: 7, dec: 11, gen: 0, set: 8, des: 11 }, NOMBRE = "(?:ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic|jan|apr|aug|dec|gen|des)[a-z]*";
 const FECHA = `(?:(?:\\d{1,2}[/.-])?(\\d{1,2})[/.-]|(?:\\d{1,2} (?:de )?)?(${NOMBRE})\\.?,?(?: del?)? ?[/-]?)?((?:19|20)\\d{2})`, RANGO = new RegExp(`\\b${FECHA} ?(?:-|–|—|\\ba\\b|\\bal\\b|\\bhasta\\b|\\bto\\b) ?(?:(?:el|la|hasta) )?(?:${FECHA}|(actual\\S*|presente|hoy|present|current|now|fecha|hoy en dia|en curso))`, "g");
@@ -26,22 +28,26 @@ export function trabajado(lineas, hoy = new Date()) { const fin = hoy.getFullYea
   if (!T.length) return null; T.sort((x, y) => x[0] - y[0]); let n = 0, hasta = -1; for (const [i, f] of T) { n += Math.max(0, f - Math.max(i, hasta)); hasta = Math.max(hasta, f); } return Math.max(.1, Math.round(n / 1.2) / 10); }
 
 const ESTUDIO = /^(ESO|Bachillerato|FP|Carrera|Título|TAFAD|INEF|ADE|Máster|Relaciones laborales)/, IDIOMA = ["Inglés", "Francés", "Alemán", "Catalán", "Euskera", "Gallego"];
+const A_MEDIAS = /\b(en curso|cursando|sin (terminar|acabar|finalizar)|incomplet|inacabad|no finalizad|estudiando)/;
 function consta(n, r, L) { return L.some((l, i) => [l, `${l} ${L[i + 1] || ""}`].some(x => [...x.matchAll(new RegExp(r.source, "g"))].some(m => {
   const antes = x.slice(0, m.index).split(/[,;.]/).pop(), detras = x.slice(m.index + m[0].length, m.index + m[0].length + 45);
   if (/\b(sin|no (tengo|dispongo|poseo)|sacando(me)?|en tramite|proximamente)\b/.test(antes)) return false;
-  if (ESTUDIO.test(n) && /\b(en curso|cursando|sin (terminar|acabar|finalizar)|incomplet|inacabad|no finalizad|estudiando)/.test(x)) return false;
+  if (ESTUDIO.test(n) && A_MEDIAS.test(x)) return false;
   // «Inglés básico» no llega a lo que piden los anuncios.
   if (IDIOMA.includes(n) && (/^[^,;|•]{0,25}\b(a1|a2|basic[oa]?|bajo|nociones|elemental|beginner)\b/.test(detras) || /\b(basic[oa]?|nociones)( de)? $/.test(antes))) return false;
   return true; }))); }
 
 export function leeCurriculum(texto, provincias = [], hoy = new Date()) {
-  const lineas = texto.replace(/\r/g, "").split("\n").map(l => /^(\p{L} +){3,}\p{L}$/u.test(l.trim()) ? l.replace(/ /g, "") : l.trim().replace(/\s+/g, " ")).filter(Boolean), A = apartados(lineas), L = lineas.map(llano);
-  // El puesto suele ir en una línea corta y sin punto; en las demás se cuentan tareas. Los estudios solo deciden si no hay nada más.
-  const puntos = {}, suma = (l, n) => { for (const f of l.split(/[.;,|•]+/)) for (const o of oficios(f)) puntos[o] = (puntos[o] || 0) + (l.length <= 70 && !/^[-•*▪·]|[.;]$/.test(l) ? 4 : 1) * n; };
+  const lineas = texto.replace(/\r/g, "").replace(/ [·•∙|] ?|[•∙]/g, " | ").split("\n").map(l => /^(\p{L} +){3,}\p{L}$/u.test(l.trim()) ? l.replace(/ /g, "") : l.trim().replace(/\s+/g, " ")).filter(Boolean), A = apartados(lineas), L = lineas.map(llano);
+  // El puesto suele ir solo, en un trozo corto y sin punto; en lo demás se cuentan tareas. Los estudios solo deciden si no hay nada más.
+  const puntos = {}, suma = (l, n) => { const tarea = /^\s*[-*▪|]|[.;]$/.test(l), F = l.split(/[.;,|]+/).filter(f => f.trim()); F.forEach((f, i) => { for (const o of oficios(f)) puntos[o] = (puntos[o] || 0) + (!tarea && f.trim().length <= 60 && (i < 2 || l.length <= 70) ? 4 : 1) * n; }); };
   A.inicio.slice(0, 6).forEach(l => suma(l, 2)); A.inicio.slice(6).forEach(l => suma(l, 1)); A.trabajo.forEach(l => suma(l, 1)); if (!Object.keys(puntos).length) A.otro.forEach(l => suma(l, 1));
   const orden = Object.keys(puntos).sort((a, b) => puntos[b] - puntos[a]), rama = orden.length ? RAMA_DE[orden[0]] : "", trabajos = orden.filter(o => RAMA_DE[o] === rama && puntos[o] >= 4 && puntos[o] >= puntos[orden[0]] / 3).slice(0, 3); if (!trabajos.length && orden.length) trabajos.push(orden[0]);
   const ramas = new Set(orden.map(o => RAMA_DE[o])), titulo = A.trabajo.length ? [...A.inicio, ...A.otro].map(llano).filter(l => /titul|grado|graduad|tecnic|licenciad|diplomad|ciclo|\bfp\b|master|curso|carn[e]|permiso|certificad|tarjeta/.test(l)) : [], tengo = new Set();
-  for (const [n, r] of PIDE) if (consta(n, r, L)) tengo.add(n);
-  for (const [r, h] of Object.entries(HABILIDADES)) for (const [n, e] of Object.entries(h.titulos || {})) if (!tengo.has(n) && consta(n, e, ramas.has(r) ? L : titulo)) tengo.add(n);
+  // Los estudios no se buscan entre los trabajos: «portal de empleo de Formación Profesional» no es un título.
+  const fuera = [...A.inicio, ...A.otro].map(llano), donde = n => ESTUDIO.test(n) ? fuera : L; for (const [n, r] of PIDE) if (consta(n, r, donde(n))) tengo.add(n);
+  for (const [r, h] of Object.entries(HABILIDADES)) for (const [n, e] of Object.entries(h.titulos || {})) if (!tengo.has(n) && consta(n, e, ramas.has(r) ? donde(n) : titulo)) tengo.add(n);
   const dice = anos(texto), suman = A.trabajo.length ? trabajado(A.trabajo, hoy) : null, n = dice === 0 && suman == null ? 0 : Math.max(dice > .1 ? dice : 0, suman || 0) || null;
-  return { rama, trabajos, tengo: [...tengo], donde: vive(lineas, provincias), anos: n }; }
+  // «mipagina.net» no es saber .NET.
+  const x = L.join(" ").replace(/\S+@\S+|https?:\S+|(?<![\w.])(?!asp\.net)[\w-]+(\.[\w-]+)*\.(com|net|es|org|io|dev|app|cat|eu)\b(\/\S*)?/g, " "), sabe = Object.entries(HABILIDADES[rama]?.sabe || {}).filter(([, e]) => e.test(x)).map(([n]) => n);
+  return { rama, trabajos, sabe, estudia: fuera.some(l => A_MEDIAS.test(l) && /grado|titul|\bcfg[ms]\b|\bfp\b|ciclo|master|carrera|ingenieri|universi|bachiller/.test(l)), tengo: [...tengo], donde: vive(lineas, provincias), anos: n }; }

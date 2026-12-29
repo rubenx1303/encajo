@@ -9,7 +9,7 @@
 <section class="tablero" aria-label="Elegir trabajo"><div class="ancho">
  <div class="empresas" id="cajaEmp" hidden><h2>Empresas que buscan gente en prácticas</h2><div class="sectores" id="empresas"></div><p class="nota" id="sinNombre"></p></div>
  <div class="ramas"><h2>Elige una rama</h2><label class="oculto" for="rama">Rama</label><select id="rama"></select><div class="fila" id="ramas"></div></div>
- <div class="dentro" id="dentro" hidden><div><h3 id="tt"></h3><div class="fila" id="trabajos"></div></div><div id="cajaSabe"><h3>¿Qué sabes hacer?</h3><div class="fila" id="sabe"></div></div></div></div></section>
+ <div class="dentro" id="dentro" hidden><div><h3 id="tt"></h3><div class="fila" id="trabajos"></div></div><div id="cajaSabe"><h3>¿Qué sabes hacer?</h3><div class="fila" id="sabe"></div><p class="solosabe" id="cajaSolo" hidden><label><input type="checkbox" id="solo2"> Ver solo las ofertas que nombran algo de esto</label></p></div></div></div></section>
 <main class="ancho dos"><aside>
  <h2>Mi perfil</h2>
  <div class="subir" id="subir"><p>Sube tu currículum y se rellena solo.</p><input type="file" id="archivo" class="oculto" accept=".pdf,.docx,.odt,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><label class="lleno" for="archivo">Subir mi currículum</label><p class="nota">PDF o Word. Se lee aquí mismo y no se envía a ningún sitio.</p><p id="leido" role="status"></p><details><summary>Prefiero pegar el texto</summary><label class="oculto" for="cv">Texto de tu currículum</label><textarea id="cv" placeholder="Pega aquí el texto"></textarea><button class="lleno" type="button" id="leer">Leerlo</button></details></div>

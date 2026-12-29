@@ -19,11 +19,15 @@ Debajo salen enlaces a Google, InfoJobs, LinkedIn, Indeed, Adzuna, Talent.com y 
 
 ### Tu perfil
 
-Lo más rápido es **Subir mi currículum**: vale un PDF, un Word (`.docx`), un LibreOffice (`.odt`) o un texto. Se lee en el propio navegador y no se envía a ningún sitio. Saca tu trabajo, tu provincia, tu experiencia (sumando las fechas de cada empleo) y los carnés, títulos e idiomas que tienes. Después enseña lo que ha entendido para que lo revises.
+Lo más rápido es **Subir mi currículum**: vale un PDF, un Word (`.docx`), un LibreOffice (`.odt`) o un texto. Se lee en el propio navegador y no se envía a ningún sitio. Saca tu trabajo, tu provincia, tu experiencia (sumando las fechas de cada empleo), tus habilidades y los carnés, títulos e idiomas que tienes. Después enseña lo que ha entendido para que lo revises.
 
 También se puede hacer a mano: elige un trabajo y toca en **Lo que tengo** lo que sea tuyo.
 
-No puede leer los PDF que son una foto escaneada ni los Word antiguos (`.doc`). Si no encuentra algún dato, lo dice y no se lo inventa. Los PDF se leen con [PDF.js](https://mozilla.github.io/pdf.js/), de Mozilla (licencia Apache 2.0, en `web/pdfjs-LICENSE.txt`).
+No puede leer los PDF que son una foto escaneada ni los Word antiguos (`.doc`). Si no encuentra algún dato, lo dice y no se lo inventa. Los estudios que están a medias no los cuenta.
+
+Con el currículum, primero salen las ofertas que piden más cosas que sabes hacer, sin esconder las demás. Y no dice que encajas si el título pide un lenguaje de programación que no conoces o es un puesto sénior y tienes tres años de experiencia o menos.
+
+Los PDF se leen con [PDF.js](https://mozilla.github.io/pdf.js/), de Mozilla (licencia Apache 2.0, en `web/pdfjs-LICENSE.txt`).
 
 ### Prácticas
 

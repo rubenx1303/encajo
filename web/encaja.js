@@ -1,9 +1,10 @@
+import { HABILIDADES } from "./habilidades.js";
 // Busca y compara ofertas con un perfil. Lo usan igual la página y los avisos de cada mañana.
-import { sinBarra } from "./lee.js";
+import { sinBarra, llano } from "./lee.js";
 import { RAMAS, RAMA_DE, trabajos } from "./ramas.js";
 import { SIN_SECTOR } from "./sectores.js";
 export const OTROS = "Otros trabajos", TODA = "Toda España";
-export const PERFIL = { rama: "", trabajos: [], palabra: "", donde: "", lado: true, sueldo: 0, practicas: false, empresa: "", sector: "", sabe: [], tengo: [], anos: 1, remoto: true, media: true, catalan: false, ingles: false };
+export const PERFIL = { rama: "", trabajos: [], palabra: "", donde: "", lado: true, sueldo: 0, practicas: false, empresa: "", sector: "", sabe: [], solo: true, cv: null, tengo: [], anos: 1, remoto: true, media: true, catalan: false, ingles: false };
 const LADO = { "A Coruña": "Lugo,Pontevedra", Lugo: "A Coruña,Pontevedra,Ourense,Asturias,León", Ourense: "Lugo,Pontevedra,León,Zamora", Pontevedra: "A Coruña,Lugo,Ourense", Asturias: "Lugo,León,Cantabria", Cantabria: "Asturias,León,Palencia,Burgos,Bizkaia", Bizkaia: "Cantabria,Burgos,Álava,Gipuzkoa", Gipuzkoa: "Bizkaia,Álava,Navarra", "Álava": "Bizkaia,Gipuzkoa,Navarra,La Rioja,Burgos", Navarra: "Gipuzkoa,Álava,La Rioja,Zaragoza,Huesca", "La Rioja": "Álava,Navarra,Zaragoza,Soria,Burgos", Huesca: "Navarra,Zaragoza,Lleida", Zaragoza: "Huesca,Navarra,La Rioja,Soria,Guadalajara,Teruel,Tarragona,Lleida", Teruel: "Zaragoza,Guadalajara,Cuenca,Valencia,Castellón,Tarragona", Madrid: "Segovia,Ávila,Toledo,Guadalajara,Cuenca", "Ávila": "Salamanca,Valladolid,Segovia,Madrid,Toledo,Cáceres", Burgos: "Cantabria,Palencia,Valladolid,Segovia,Soria,La Rioja,Álava,Bizkaia", "León": "Asturias,Cantabria,Palencia,Valladolid,Zamora,Ourense,Lugo", Palencia: "León,Cantabria,Burgos,Valladolid", Salamanca: "Zamora,Valladolid,Ávila,Cáceres", Segovia: "Ávila,Valladolid,Burgos,Soria,Guadalajara,Madrid", Soria: "Burgos,La Rioja,Zaragoza,Guadalajara,Segovia", Valladolid: "León,Palencia,Burgos,Segovia,Ávila,Salamanca,Zamora", Zamora: "Ourense,León,Valladolid,Salamanca", Albacete: "Cuenca,Valencia,Alicante,Murcia,Granada,Jaén,Ciudad Real", "Ciudad Real": "Toledo,Cuenca,Albacete,Jaén,Córdoba,Badajoz", Cuenca: "Madrid,Guadalajara,Teruel,Valencia,Albacete,Ciudad Real,Toledo", Guadalajara: "Madrid,Segovia,Soria,Zaragoza,Teruel,Cuenca", Toledo: "Madrid,Ávila,Cáceres,Badajoz,Ciudad Real,Cuenca", Badajoz: "Cáceres,Toledo,Ciudad Real,Córdoba,Sevilla,Huelva", "Cáceres": "Salamanca,Ávila,Toledo,Badajoz", Barcelona: "Girona,Lleida,Tarragona", Girona: "Barcelona,Lleida", Lleida: "Huesca,Zaragoza,Tarragona,Barcelona,Girona", Tarragona: "Castellón,Teruel,Zaragoza,Lleida,Barcelona", Alicante: "Valencia,Albacete,Murcia", "Castellón": "Tarragona,Teruel,Valencia", Valencia: "Castellón,Teruel,Cuenca,Albacete,Alicante", "Almería": "Granada,Murcia", "Cádiz": "Huelva,Sevilla,Málaga", "Córdoba": "Badajoz,Ciudad Real,Jaén,Granada,Málaga,Sevilla", Granada: "Almería,Murcia,Albacete,Jaén,Córdoba,Málaga", Huelva: "Badajoz,Sevilla,Cádiz", "Jaén": "Ciudad Real,Albacete,Granada,Córdoba", "Málaga": "Cádiz,Sevilla,Córdoba,Granada", Sevilla: "Huelva,Badajoz,Córdoba,Málaga,Cádiz", Murcia: "Alicante,Albacete,Granada,Almería" };
 export const alLado = p => (LADO[p] || "").split(",").filter(Boolean);
 
@@ -11,7 +12,11 @@ export const alLado = p => (LADO[p] || "").split(",").filter(Boolean);
 const SUBE = { ESO: ["Bachillerato", "FP", "Carrera universitaria"], Bachillerato: ["Carrera universitaria"], "Carné B": ["Carné C", "Carné C+E (tráiler)", "Carné D (autobús)", "Carné de camión"], "Carné C": ["Carné C+E (tráiler)"], "Carné de camión": ["Carné C", "Carné C+E (tráiler)"], "CAP": [] };
 // «Bachillerato | FP» vale con uno de los dos.
 export const tiene = (r, p) => r.split(" | ").some(x => p.tengo.includes(x) || (SUBE[x] || []).some(y => p.tengo.includes(y)));
-export const faltan = (o, p) => [...o.si.filter(r => !tiene(r, p)), ...((o.a ?? 0) > p.anos ? ["experiencia"] : [])];
+// Lo que dice el título aunque el anuncio no lo pida aparte: que es un puesto sénior o, si se sabe por el currículum, un lenguaje que no conoces.
+const SENIOR = /\bsenior\b(?! living)|\bsr\.? (?=\S+ ?(\S+ )?(engineer|developer|analyst|manager|consultant))|\b(tech|technical|team) lead\b|\blead (?=\S+ ?(\S+ )?(engineer|developer|analyst))|\bstaff (\S+ )?engineer|\bhead of\b|\barchitect\b|\barquitect[oa] (de )?(software|datos|soluciones|cloud|sistemas)/, TECNICA = Object.entries(HABILIDADES["Informática y datos"].sabe);
+const T_LLANO = new WeakMap();
+export function deTitulo(o, p) { let t = T_LLANO.get(o); if (t == null) T_LLANO.set(o, t = llano(o.t)); return [...(p.anos < 99 && SENIOR.test(t) ? ["Puesto sénior"] : []), ...(Array.isArray(p.cv) ? TECNICA.filter(([n, r]) => !p.cv.includes(n) && !p.sabe.includes(n) && r.test(t) && ramas(o).includes("Informática y datos")).map(([n]) => n) : [])]; }
+export const faltan = (o, p) => [...o.si.filter(r => !tiene(r, p)), ...deTitulo(o, p), ...((o.a ?? 0) > p.anos ? ["experiencia"] : [])];
 export const claro = o => o.si.length > 0 || o.a != null; // el anuncio dice algo de lo que pide
 export const encaja = (o, p) => claro(o) && !faltan(o, p).length;
 export const ramas = o => o.o.length ? [...new Set(o.o.map(n => RAMA_DE[n]))] : [OTROS];
@@ -32,10 +37,10 @@ export function alcance(O, p) { const lado = p.lado ? alLado(p.donde) : [];
 export function delTrabajo(O, p) { const W = raices(p.palabra);
   return O.filter(o => p.trabajos.length ? p.trabajos.some(n => o.o.includes(n)) : p.rama ? ramas(o).includes(p.rama) : !W.length || cuantas(o, W) === W.length); }
 export function busca(O, p, orden = "encaje") { const W = p.trabajos.length ? raices(p.palabra) : [];
-  const L = delTrabajo(alcance(O, p), p).filter(o => !p.sabe.length || p.sabe.some(h => o.h.includes(h)));
+  const L = delTrabajo(alcance(O, p), p).filter(o => !p.sabe.length || p.solo === false || p.sabe.some(h => o.h.includes(h)));
   const cerca = o => !p.donde || o.p === p.donde ? 0 : o.p && o.p !== TODA ? 1 : 2, comun = o => p.sabe.filter(h => o.h.includes(h)).length;
   const nivel = o => { const n = faltan(o, p).length; return claro(o) && !n ? 0 : !claro(o) ? 2 : n === 1 ? 1 : 3; };
-  const N = new Map(L.map(o => [o, [cerca(o), -cuantas(o, W), nivel(o), -comun(o), o.s ? 0 : 1]]));
+  const N = new Map(L.map(o => [o, [cerca(o), -cuantas(o, W), nivel(o) === 3 || (o.a ?? 0) - p.anos >= 3 ? 1 : 0, deTitulo(o, p).length, -comun(o), nivel(o), o.s ? 0 : 1]]));
   const dif = (a, b) => { const x = N.get(a), y = N.get(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return b.f.localeCompare(a.f); };
   return L.sort((a, b) => orden === "sueldo" ? (b.s?.[1] || 0) - (a.s?.[1] || 0) || dif(a, b) : orden === "fecha" ? b.f.localeCompare(a.f) || dif(a, b) : dif(a, b)); }
 // La misma búsqueda en portales que no dejan leer sus anuncios: solo se da el enlace. Aquí, cómo se escribe cada trabajo allí.

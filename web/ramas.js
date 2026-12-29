@@ -65,7 +65,7 @@ export const RAMAS = {
     "Carnicería, charcutería y pescadería": /carnicer|carnisser|charcuter|xarcuter|pescader|peixater|fruter[oa]/,
     "Encargado de tienda": /(encargad|responsable|gerente|jef[ea]|store manager)\S*( de)? (tienda|botiga|supermercado|comercio)|store manager|\barea manager/ },
   "Ventas y atención al cliente": {
-    "Comercial": /comercial|delegad\S*|\bventas\b|vendes\b|\bsales\b|account (executive|manager)|\bkam\b|business development|desarrollo de negocio|representante|\bsetters?\b|\bclosers?\b|asesor\S* energetic|\bcommercial\b/,
+    "Comercial": /comercial|delegad\S*|\bventas\b|vendes\b|\bsales\b|account (executive|manager)|\bkam\b|business develop(ment|er)|desarroll(o|ador\S*) de negocio|representante|\bsetters?\b|\bclosers?\b|asesor\S* energetic|\bcommercial\b/,
     "Teléfono y atención al cliente": /teleoperador|agentes? telefonic|teleassisten|teleasisten|encuestador|entrevistador|client success|televend|telefonista|contact center|call center|atencio(n)? (al |a la |a |de )?(client|public|usuari|ciutadan|ciudadan)|customer|help ?desk/,
     "Inmobiliaria": /inmobiliari|immobiliari|agente de la propiedad|real estate/,
     "Seguros": /seguros|assegurances|asegurad/ },
@@ -115,7 +115,7 @@ export const RAMAS = {
     "Jardinería": /jardin/,
     "Monte y medio ambiente": /forestal|eficiencia energet|sostenib|medio ?ambient|medi ambient|ambiental|motosierr|desbroz|pesca\b|mariner/ },
   "Informática y datos": {
-    "Programación": /programador|desarrollador|developer|software|backend|back-end|frontend|front-end|full ?-?stack|\bqa\b|tester|tech(nical)? lead|\bjava\b|\bcobol\b|solutions? architect|system architect/,
+    "Programación": /programador|desarrollador(?!\S* de negocio)|(?<!\b(business|property|estate|sales|market|people|talent) )developer|software|backend|back-end|frontend|front-end|full ?-?stack|\bqa\b|tester|tech(nical)? lead|\bjava\b|\bcobol\b|solutions? architect|system architect/,
     "Sistemas y soporte": /(administrador|analista|tecnic|ingenier|enginyer)\S*( \S+)? (sistemas|sistemes)|informatic|devops|\bsre\b|soporte (tecnico|it)|suport it|microinformatic|\bredes(?! (sociales|profesionales|(de |del )?(distribucion|electric|media|baja|alta|agua|gas|saneamiento|contra|proteccion|seguridad|abastecimiento|hidraul|aere|subterr)))|administrador\S* de|cloud|(?<!(baja|baixa) )\bit\b|platform engineer|support n1|\bdba\b|(enterprise|platform|infra\S*) architect|technical support/,
     "Datos": /\b(data|analytics|datos|dades|business intelligence|databricks|etl|bi)\b/,
     "Inteligencia artificial": /machine learning|inteligencia artificial|\bai\b|\bml\b|\bia\b|\bllm/,
@@ -145,7 +145,7 @@ const LISTA = Object.entries(RAMAS).flatMap(([rama, t]) => Object.entries(t).map
 export const RAMA_DE = Object.fromEntries(LISTA.map(x => [x.n, x.rama]));
 // Palabras muy generales («operario», «conductor»): solo cuentan si el título no dice nada más concreto.
 const GENERAL = new Set(["Producción", "Máquinas", "Otros de construcción", "Otra conducción", "Consultoría y gestión", "Montaje", "Intervención y apoyo"]);
-const CEDE = { "Laboratorio y técnicos sanitarios": ["Medicina"], "Mecánica industrial": ["Mecánica de vehículos", "Chapa y pintura"], "Turismo, guías y azafatas": ["Mecánica de vehículos"], "Pintura": ["Chapa y pintura", "Mecánica de vehículos"], "Monitores de ocio y talleres": ["Entrenadores y monitores deportivos", "Socorrismo", "Apoyo educativo y comedor"], "Ingeniería": ["Programación", "Datos", "Sistemas y soporte", "Inteligencia artificial", "Ciberseguridad", "Jefatura y técnicos de obra"], "Trabajo agrícola": ["Mecánica industrial", "Mantenimiento"], "Dependiente o dependienta": ["Promoción en tienda"], "Encargado de turno o producción": ["Limpieza"], "Tráfico y logística": ["Compras"], "Auxiliar de enfermería": ["Cuidado de mayores"], "Comercial": ["Dependiente o dependienta"] };
+const CEDE = { "Mozo o moza de almacén": ["Datos"], "Laboratorio y técnicos sanitarios": ["Medicina"], "Mecánica industrial": ["Mecánica de vehículos", "Chapa y pintura"], "Turismo, guías y azafatas": ["Mecánica de vehículos"], "Pintura": ["Chapa y pintura", "Mecánica de vehículos"], "Monitores de ocio y talleres": ["Entrenadores y monitores deportivos", "Socorrismo", "Apoyo educativo y comedor"], "Ingeniería": ["Programación", "Datos", "Sistemas y soporte", "Inteligencia artificial", "Ciberseguridad", "Jefatura y técnicos de obra"], "Trabajo agrícola": ["Mecánica industrial", "Mantenimiento"], "Dependiente o dependienta": ["Promoción en tienda"], "Encargado de turno o producción": ["Limpieza"], "Tráfico y logística": ["Compras"], "Auxiliar de enfermería": ["Cuidado de mayores"], "Comercial": ["Dependiente o dependienta"] };
 // En estos trabajos lo que va detrás de «de», «para» o «sector» dice dónde se trabaja, no otro oficio: «profesor de jardinería».
 const MANDA = new Set(["Educación y formación", "Tienda", "Ventas y atención al cliente", "Oficina y administración", "Limpieza", "Derecho y empresa"]);
 export function trabajos(titulo) {
