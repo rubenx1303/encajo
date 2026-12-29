@@ -90,7 +90,7 @@ Los secretos no se ven en la web ni en los registros. Lo que ya has visto se gua
 
 ## Verlo en tu ordenador
 
-Con [Node](https://nodejs.org) 20 o posterior:
+Descarga el proyecto y, con [Node](https://nodejs.org) 20 o posterior, abre una terminal en su carpeta:
 
 ```
 node codigo/abre.mjs
