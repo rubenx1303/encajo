@@ -1,6 +1,6 @@
 // Une las ofertas de todas las fuentes, las deja iguales y quita las repetidas.
 // No guarda el anuncio entero ni los datos de contacto: solo lo que hace falta para comparar, dos o tres frases y el enlace.
-import { llano, oficios, ramasDe, pide, sabe, anos, sueldo, alMes, plazo, extracto } from "../web/lee.js";
+import { llano, oficios, ramasDe, pide, sabe, anos, sueldo, alMes, plazo, extracto, practicas } from "../web/lee.js";
 import { TODA } from "../web/encaja.js";
 import { PUEBLOS } from "./pueblos.js";
 const DIAS = 60;
@@ -29,7 +29,7 @@ function ficha(o, texto) {
     n: !o.s && /\d ?(€|euros?)( \S+){0,3} net[oa]s?\b|\bnet[oa]s?( \S+){0,3} \d[\d.,]+ ?(€|euro)/.test(x) ? 1 : 0,
     a: o.a ?? anos(texto), si, plus, r: o.r ? 1 : 0, l: lengua(todo),
     j: /jornada (laboral )?(a tiempo )?parcial|media jornada|tiempo parcial|temps parcial|\b(1\d|2\d) horas semanales/i.test(texto) ? "Media jornada" : /jornada (laboral )?(a tiempo )?completa|tiempo completo/i.test(texto) ? "Jornada completa" : "",
-    d: extracto(texto), z: plazo(texto, o.m || o.f), m: o.m || o.f, f: o.f, w: o.w, u: o.u }; }
+    d: extracto(texto), b: practicas(o.titulo, texto), z: plazo(texto, o.m || o.f), m: o.m || o.f, f: o.f, w: o.w, u: o.u }; }
 const CIUDAD = { Bilbao: "Bizkaia", Malaga: "Málaga" }, ESP = /spain|españa|madrid|barcelona|valencia|sevilla|m[áa]laga|bilbao|zaragoza/i;
 const deEmpresa = (empresa, titulo, sitio, texto, fecha, u, modo = "") => { if (!ESP.test(sitio)) return null; const c = (sitio.match(/Madrid|Barcelona|Valencia|Sevilla|M[áa]laga|Bilbao|Zaragoza/) || [""])[0], p = CIUDAD[c] || c, r = /remote/i.test(modo + " " + sitio); return p || r ? ficha({ titulo, p, e: empresa, r, f: dia(fecha), w: "la web de la empresa", u }, parrafos(texto)) : null; };
 // La provincia sale del nombre si es una capital; si no, de las dos primeras cifras del código postal, del pueblo o del nombre de la sede.
@@ -57,7 +57,7 @@ const dePersonio = (empresa, xml, sitios, slug) => xml.split("<position>").slice
 // De las hechas con Viterbit solo se lee el índice: el título y el sitio salen de la dirección de cada oferta, y lo que piden hay que mirarlo en el anuncio.
 const PERSONA = /(?<!san-|santa-|santo-)\b(maria|jose|juan|antonio|manuel|carmen|francisco|javier|david|laura|cristina|marta|miguel|jesus|pablo|sergio|carlos|jorge|alberto|raquel|garcia|fernandez|gonzalez|rodriguez|lopez|martinez|sanchez|perez|gomez)\b/;
 function deViterbit(empresa, xml, fija, tildes) { return [...xml.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]{10})/g)].flatMap(([, u, f]) => {
-  const todo = u.split("/")[3] || "", fin = [12, 16, 4].find(n => todo.at(-n - 1) === "-") || 0; let x = todo.slice(0, fin ? -fin - 1 : undefined).replace(/^(copy|copia)-(de-)?/, ""); if (x.length < 6 || PERSONA.test(x) || /^(prueba|bolsa)-/.test(x)) return []; const casa = /remoto|teletrabajo|remote/.test(x) && !/hibrid|hybrid/.test(x); x = x.replace(/-?\b(h-m-x|h-m-d|m-h-x|h-m|m-h|100-remoto|remoto|teletrabajo)\b/g, "").replace(/^-+|-+$/g, "").replace(/\b(\d)-?a\b/g, "$1ª").replace(/\b(\d)-?o\b/g, "$1º"); const s = donde(x), p = casa ? "" : s?.[0] || fija; if (!p && !casa) return [];
+  const todo = u.split("/")[3] || "", fin = [12, 16, 4].find(n => todo.at(-n - 1) === "-") || 0; let x = todo.slice(0, fin ? -fin - 1 : undefined).replace(/^(copy|copia)-(de-)?/, ""); if (x.length < 6 || PERSONA.test(x) || /^(prueba|bolsa)-/.test(x)) return []; const casa = /remoto|teletrabajo|remote/.test(x) && !/hibrid|hybrid/.test(x); x = x.replace(/-?\b(h-m-x|h-m-d|m-h-x|h-m|m-h|100-remoto|remoto|teletrabajo)\b/g, "").replace(/^-+|-+$/g, "").replace(/\b(\d)-?a\b/g, "$1ª").replace(/\b(\d)-?o\b/g, "$1º"); const s = donde(x), p = casa ? "" : s?.[0] || fija; if (!p && !casa && !practicas(x.replace(/-/g, " "), "")) return [];
   if (s && s[2] && /^=(-?(=|y|de|del|la|las|los|el|provincia|capital|alrededores|zona|centro|en|ciudad))*$/.test(x.slice(s[2]).replace(SITIO, "="))) { const y = x.slice(0, s[2]).replace(/(-(en|de|del|para|zona|area|ciudad|y|o|la|el|provincia|localidad))*-$/, ""); if (y.length > 5) x = y; }
   x = x.replace(SITIO, m => NOMBRE[m][1] ? "=" + NOMBRE[m][1].replace(/ /g, "_") : m);
   const W = x.split("-").filter(Boolean), t = W.map((w, i) => /^(a|as|o|os|s)$/.test(w) && i && tildes.pares.has(W[i - 1] + "/" + w) && !/^(domicilio|turnos?|jornada|tiempo)$/.test(W[i + 1] || "") ? "/" + w : " " + (w[0] === "=" ? w.slice(1).replace(/_/g, " ") : tildes.voz(w))).join("").trim();
@@ -78,7 +78,7 @@ const FUENTES = {
   manfred: l => l.flatMap(o => { const r = o.remotePercentage === 100, c = (o.locations.join(" ").match(/Madrid|Barcelona|Valencia|Sevilla|M[áa]laga|Bilbao|Zaragoza/) || [""])[0]; return r || c ? ficha({ titulo: o.position, p: CIUDAD[c] || c, e: o.company?.name, r, s: euros(o.salaryFrom, o.salaryTo, "EUR"), f: dia(o.updatedAt), w: "Manfred", u: `https://www.getmanfred.com/ofertas-empleo/${o.id}/${o.slug}` }, [o.position, ...o.highlights].join(". ")) : []; }),
 };
 // Lo que no es una oferta de verdad, y los trabajos en remoto que en el título dicen otro país.
-const NADA = /candidatura (espontanea|abierta)|espontane|base de datos$|bolsa de (candidat|cv|curricul)|talent (pool|community)|(deja|envia|anade|mandanos|inscribe)\S* tu (cv|curriculum|candidatura)|quieres (formar parte|trabajar)|no encuentras|(queremos|quiero) conocerte|spontaneous|open application|trabaja con nosotros|unete a (nuestro|nosotr)|future opportunit/;
+const NADA = /^(espanol|castellano|ingles|english)$|candidatura (espontanea|abierta)|espontane|base de datos$|bolsa de (candidat|cv|curricul)|talent (pool|community)|(deja|envia|anade|mandanos|inscribe)\S* tu (cv|curriculum|candidatura)|quieres (formar parte|trabajar)|no encuentras|(queremos|quiero) conocerte|spontaneous|open application|trabaja con nosotros|unete a (nuestro|nosotr)|future opportunit/;
 const AJENA = /\b(sweden|germany|france|italy|poland|portugal|ireland|romania|hungary|netherlands|belgium|austria|switzerland|denmark|norway|finland|greece|czech|turkey|israel|ukraine|serbia|bulgaria|croatia|estonia|united kingdom|uk|usa|us only|canada|mexico|brazil|argentina|colombia|chile|peru|india|japan|china|singapore|australia|south africa|egypt|dubai|uae|deutschland|dach|nordics|latam|apac|london|berlin|paris|amsterdam|dublin|lisbon|milan|warsaw|munich)\b(?!.*\b(spain|iberia|emea|europe)\b)/;
 function euros(a, b, moneda) { if (!b || moneda && moneda !== "EUR") return null; const s = [alMes(a || b), alMes(b)]; return s.every(Boolean) ? s : null; }
 // El mismo anuncio puede venir por dos sitios: mismo título, misma provincia y casi las mismas palabras.
@@ -92,5 +92,5 @@ export function trata(fuentes, hoy = Date.now()) {
     const c = llano(o.t).replace(/\W/g, "") + "|" + o.p, l = G.get(c) || [];
     if (l.some(x => (x.w !== o.w || x.e === o.e && x.c === o.c) && igual(x.q, o.q))) return false;
     v.add(o.u); l.push(o); G.set(c, l); return true; });
-  for (const o of O) { delete o.q; delete o.m; for (const k of ["d", "z"]) if (!o[k]) delete o[k]; }
+  for (const o of O) { delete o.q; delete o.m; for (const k of ["d", "z", "b"]) if (!o[k]) delete o[k]; }
   return { ofertas, cuenta, fallos }; }

@@ -1,6 +1,6 @@
 // Pruebas de lo que más daño haría si fallara: leer mal un anuncio, avisar de más o callarse.
 import test from "node:test"; import assert from "node:assert/strict";
-import { oficios, ramasDe, pide, sabe, anos, sueldo, plazo, extracto } from "../web/lee.js";
+import { oficios, ramasDe, pide, sabe, anos, sueldo, plazo, extracto, practicas } from "../web/lee.js";
 import { PERFIL, busca, encaja, entiende, tiene, faltan, otrosSitios } from "../web/encaja.js";
 import { trata } from "../codigo/trata.js"; import { conAyer, mira, escribe, huella } from "../codigo/avisa.js";
 const lee = (t, x) => { const o = oficios(t), r = ramasDe(o); return { o, si: pide(t + ". " + x, r)[0], plus: pide(t + ". " + x, r)[1], h: sabe(x, r) }; };
@@ -42,3 +42,5 @@ test("de un índice solo salen las ofertas con sitio y recientes", () => { const
   const O = trata({ cyl: [{ titulo: "Operario/a de producción", provincia: "León", descripcion: "Envasado", fecha_publicacion: "2026-12-20", enlace_al_contenido: "https://ejemplo.es/1" }], empresas: [{ empresa: "Ejemplo", tipo: "viterbit", datos }] }, HOY).ofertas.filter(o => o.v);
   assert.deepEqual(O.map(o => [o.t, o.p, o.c, o.r]), [["Operario/a de producción", "Barcelona", "Terrassa", 0], ["Programador JAVA", "", "", 1]]); });
 test("los enlaces a otros portales llevan la búsqueda", () => { const { que, sitios } = otrosSitios({ ...PERFIL, ...yo, donde: "A Coruña" }), de = n => sitios.find(x => x[0] === n)[1]; assert.equal(que, "camarero en A Coruña"); assert.equal(de("InfoJobs"), "https://www.infojobs.net/ofertas-trabajo/camarero/a-coruna"); assert.match(de("Google"), /q=empleo%20camarero%20en%20A%20Coru%C3%B1a&udm=8/); assert.equal(otrosSitios(PERFIL).que, ""); });
+test("reconoce las prácticas y no las confunde", () => { for (const [a, x, n] of [["Becario/a de marketing", "", 1], ["HR Intern - Hotel", "", 1], ["Prácticas curriculares en recursos humanos", "", 1], ["Delineantes", "Cumplir los requisitos para formalizar un contrato formativo para la obtención de la práctica profesional", 2], ["Conductor/a de camió – transport intern", "", 0], ["Auditor/a intern/a", "", 0], ["Técnico/a de RRHH, área selección y prácticas", "", 0], ["Docente de maquillaje", "Tutor de prácticas, práctica profesional", 0], ["Limpiador/a", "Seguir las buenas prácticas de higiene", 0]]) assert.equal(practicas(a, x), n, a);
+  const O = [of(1, { b: 1, e: "Una" }), of(2, { b: 2, e: "Otra" }), of(3)]; assert.equal(busca(O, { ...PERFIL, practicas: true }).length, 2); assert.equal(busca(O, { ...PERFIL, practicas: true, empresa: "Una" }).length, 1); assert.equal(busca(O, PERFIL).length, 3); });

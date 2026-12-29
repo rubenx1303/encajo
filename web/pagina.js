@@ -5,9 +5,13 @@ import { PERFIL, OTROS, alLado, tiene, faltan, claro, encaja, ramas, TODA, otros
 const $ = s => document.querySelector(s), el = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h.flat().filter(x => x != null && x !== "")); return e; };
 const num = n => n.toLocaleString("es-ES", { useGrouping: "always" }), MES = "ene feb mar abr may jun jul ago sep oct nov dic".split(" "), HOY = new Date().toLocaleDateString("sv"), dia = f => `${+f.slice(8)} ${MES[f.slice(5, 7) - 1]}${f.slice(0, 4) === HOY.slice(0, 4) ? "" : " " + f.slice(0, 4)}`;
 const EJEMPLO = { rama: "Hostelería y turismo", donde: "Salamanca" };
-let O = [], p = { ...PERFIL, ...EJEMPLO }, ver = 12, todo = {};
-try { const g = JSON.parse(localStorage.getItem("encajo")); if (g) p = { ...PERFIL, ...g }; } catch {}
-const guarda = () => { try { localStorage.setItem("encajo", JSON.stringify(p)); } catch {} };
+// Trabajo y prácticas guardan cada uno su búsqueda. Lo que tienes y tu experiencia son los mismos en los dos.
+const PRACTICAS = { ...PERFIL, practicas: true, catalan: true, ingles: true };
+let O = [], p = { ...PERFIL, ...EJEMPLO }, q = PRACTICAS, ver = 12, todo = {};
+try { const g = JSON.parse(localStorage.getItem("encajo")), h = JSON.parse(localStorage.getItem("encajo-practicas")); if (g) p = { ...PERFIL, ...g }; if (h) q = { ...PRACTICAS, ...h }; } catch {}
+if (location.hash === "#practicas") [p, q] = [{ ...q, tengo: p.tengo, anos: p.anos }, p];
+const guarda = () => { try { localStorage.setItem(p.practicas ? "encajo-practicas" : "encajo", JSON.stringify(p)); } catch {} };
+function modo(practicas) { if (p.practicas === practicas) return; [p, q] = [{ ...q, tengo: p.tengo, anos: p.anos }, p]; todo = {}; history.replaceState(null, "", practicas ? "#practicas" : location.pathname); rellena(); nuevo(); }
 const cambia = (l, x) => l.includes(x) ? l.filter(y => y !== x) : [...l, x], junta = (L, f) => { const c = {}; for (const o of L) for (const x of f(o)) c[x] = (c[x] || 0) + 1; return c; };
 const boton = (texto, n, puesto, al, clase = "op") => el("button", { type: "button", className: clase, ariaPressed: String(puesto), onclick: al }, texto, n == null ? "" : el("span", { textContent: num(n) }));
 const nombre = r => r.split(" | ").map((x, i) => i ? x.replace(/^Título/, "título") : x).join(" o ");
@@ -15,6 +19,9 @@ function ponRama(r) { p.rama = p.rama === r ? "" : r; p.trabajos = []; p.sabe = 
 const chip = r => el("button", { type: "button", className: "chip", textContent: nombre(r), ariaPressed: String(tiene(r, p)), title: tiene(r, p) ? "Lo tienes. Toca para quitarlo" : "Toca si lo tienes", onclick: () => { p.tengo = tiene(r, p) ? p.tengo.filter(x => tiene(r, { tengo: p.tengo.filter(y => y !== x) }) && !r.split(" | ").includes(x)) : [...p.tengo, r.split(" | ")[0]]; pinta(); } });
 
 // Las opciones salen de los anuncios que hay en la zona elegida, con cuántos tiene cada una.
+function pintaEmpresas() { $("#cajaEmp").hidden = !p.practicas; if (!p.practicas) return; const c = junta(alcance(O, { ...p, empresa: "" }), o => o.e && !/^oficina/i.test(o.e) ? [o.e] : []), E = Object.keys(c).sort((a, b) => c[b] - c[a] || a.localeCompare(b, "es"));
+  $("#empresas").replaceChildren(...E.map(n => boton(n, c[n], p.empresa === n, () => { p.empresa = p.empresa === n ? "" : n; p.rama = ""; p.trabajos = []; p.sabe = []; p.palabra = $("#de").value = ""; nuevo(); }))); if (!E.length) $("#empresas").textContent = "Aquí no hay ninguna que diga su nombre. Prueba con toda España."; }
+const TIPO = { 1: "Prácticas o beca", 2: "Contrato formativo, para quien ha acabado los estudios hace poco" };
 function pintaTablero(A) {
   const cR = junta(A, ramas), R = [...Object.keys(RAMAS), OTROS]; $("#ramas").replaceChildren(...R.filter(r => cR[r] || r === p.rama).map(r => boton(r, cR[r] || 0, r === p.rama, () => ponRama(r))));
   $("#rama").replaceChildren(el("option", { value: "", textContent: "Todas las ramas" }), ...R.filter(r => cR[r] || r === p.rama).map(r => el("option", { value: r, textContent: `${r} (${num(cR[r] || 0)})` }))); $("#rama").value = p.rama;
@@ -28,8 +35,8 @@ function pintaTablero(A) {
 // En medio de una frase va en minúscula, salvo las siglas y los nombres propios.
 const PROPIO = /^(Python|Java|Go,|C#|Azure|Google|Spark|Databricks|Snowflake|Airflow|Kafka|Power BI|Docker|Terraform|Linux|Git$|Canva|Figma|Excel|Sage|AutoCAD|SolidWorks|Revit)/;
 const baja = s => /^\p{Lu}(\p{Lu}|\d|$)/u.test(s) || PROPIO.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);
-function ficha(o) { const mal = (o.a ?? 0) > p.anos, donde = o.r && !o.p ? "En remoto" : (o.c && llano(o.c) !== llano(o.p) ? `${o.c}, ${o.p}` : o.p) + (o.r ? ", en remoto" : ""), si = encaja(o, p), H = [...o.h].sort((a, b) => p.sabe.includes(b) - p.sabe.includes(a)).slice(0, 6);
-  return el("article", { className: "oferta" + (si ? " bien" : "") }, el("h4", {}, el("a", { href: o.u, target: "_blank", rel: "noopener", textContent: o.t })), el("p", { className: "sitio", textContent: donde + (o.e ? `. ${o.e}` : "") }),
+function ficha(o) { const mal = (o.a ?? 0) > p.anos, donde = !o.p ? o.r ? "En remoto" : "El anuncio dice dónde" : (o.c && llano(o.c) !== llano(o.p) ? `${o.c}, ${o.p}` : o.p) + (o.r ? ", en remoto" : ""), si = encaja(o, p), H = [...o.h].sort((a, b) => p.sabe.includes(b) - p.sabe.includes(a)).slice(0, 6);
+  return el("article", { className: "oferta" + (si ? " bien" : "") }, el("h4", {}, el("a", { href: o.u, target: "_blank", rel: "noopener", textContent: o.t })), el("p", { className: "sitio", textContent: donde + (o.e ? `. ${o.e}` : "") }), o.b ? el("p", { className: "tipo", textContent: TIPO[o.b] }) : "",
     o.s ? el("p", { className: "paga" }, dinero(o), " ", el("span", { textContent: o.n ? "netos al mes" : "al mes" })) : el("p", { className: "paga no", textContent: "No dice el sueldo" }),
     el("div", { className: "piden" }, si ? el("span", { className: "sello", textContent: "Parece que encajas" }) : "", el("span", { className: "t", textContent: claro(o) ? "Piden:" : "Mira en el anuncio qué piden." }), o.si.map(chip), o.a ? el("span", { className: "chip fijo" + (mal ? "" : " bueno"), textContent: `${tiempo(o.a)} de experiencia` }) : o.a === 0 && !o.si.length ? el("span", { className: "t", textContent: "nada, ni experiencia" }) : ""),
     o.d ? el("p", { className: "cuenta", textContent: o.d }) : "", H.length && (!o.d || H.some(h => p.sabe.includes(h))) ? el("p", { className: "va" }, "Va de: ", H.flatMap((h, i) => [i ? ", " : "", el(p.sabe.includes(h) ? "b" : "span", { textContent: i ? baja(h) : h })])) : "",
@@ -38,7 +45,8 @@ function ficha(o) { const mal = (o.a ?? 0) > p.anos, donde = o.r && !o.p ? "En r
 const nuevo = () => { ver = 12; pinta(); };
 function pinta() { guarda();
   const A = alcance(O, p), L = busca(O, p, $("#orden").value), lado = p.lado ? alLado(p.donde) : [], fuera = busca(O, { ...p, catalan: true, ingles: true }).length - L.length, n = L.filter(o => encaja(o, p)).length;
-  pintaTablero(A); $("#total").textContent = L.length ? `${num(L.length)} ${L.length === 1 ? "oferta" : "ofertas"}` : "No hay ofertas así";
+  $("#mTodo").ariaPressed = String(!p.practicas); $("#mPrac").ariaPressed = String(p.practicas); $("#lema").textContent = p.practicas ? "Encuentra prácticas sin leer cien anuncios" : "Encuentra trabajo sin leer cien anuncios";
+  pintaEmpresas(); pintaTablero(A); $("#total").textContent = L.length ? `${num(L.length)} ${L.length === 1 ? "oferta" : "ofertas"}` : "No hay ofertas así"; if (L.length && p.practicas) $("#total").textContent += " de prácticas";
   const resto = L.length ? 0 : busca(O, { ...p, donde: "", sueldo: 0 }).length;
   $("#guia").replaceChildren(...(L.length ? [p.donde ? `${num(L.filter(o => o.p === p.donde).length)} en ${p.donde}${lado.length ? ` y ${num(L.filter(o => lado.includes(o.p)).length)} al lado` : ""}. ` : "", el("b", { textContent: n ? `Parece que encajas en ${num(n)}. ` : "Aún no encajas en ninguna. " }), p.trabajos.length && p.palabra ? `Primero salen las que llevan «${p.palabra}» en el título.` : "Toca en los anuncios lo que tengas y se ordenan solos."] : [resto ? `Con esto mismo hay ${num(resto)} en toda España. Prueba otra provincia, menos sueldo o quita alguna habilidad.` : "Prueba con otra palabra o elige una rama."]), fuera > 0 ? ` Hay ${num(fuera)} más en catalán, inglés u otro idioma: actívalas en «Ver también».` : "");
   let antes = -1; const orden = $("#orden").value === "encaje", TIT = [`En ${p.donde}`, "En las provincias de al lado", "En remoto o en toda España"];
@@ -52,7 +60,7 @@ $("#busca").onsubmit = e => { e.preventDefault(); const t = $("#de").value.trim(
 $("#de").onchange = () => { const t = $("#de").value; if (RAMA_DE[t] || RAMAS[t]) $("#busca").requestSubmit(); }; $("#rama").onchange = () => { p.rama = ""; ponRama($("#rama").value); };
 for (const k of ["donde", "sueldo", "anos"]) $("#" + k).onchange = () => { p[k] = k === "donde" ? $("#donde").value : +$("#" + k).value; nuevo(); };
 for (const k of ["lado", "remoto", "media", "catalan", "ingles"]) $("#" + k).onchange = () => { p[k] = $("#" + k).checked; nuevo(); };
-$("#orden").onchange = nuevo; $("#mas").onclick = () => { ver += 20; pinta(); }; $("#borrar").onclick = () => { p = { ...PERFIL }; $("#cv").value = $("#leido").textContent = ""; rellena(); nuevo(); scrollTo(0, 0); };
+$("#orden").onchange = nuevo; $("#mas").onclick = () => { ver += 20; pinta(); }; $("#mTodo").onclick = () => modo(false); $("#mPrac").onclick = () => modo(true); $("#borrar").onclick = () => { p = { ...(p.practicas ? PRACTICAS : PERFIL) }; $("#cv").value = $("#leido").textContent = ""; rellena(); nuevo(); scrollTo(0, 0); };
 $("#copiar").onclick = async () => { const t = JSON.stringify(p); try { await navigator.clipboard.writeText(t); $("#copiado").textContent = "Copiado. Pégalo en tu copia del proyecto, como dicen las instrucciones."; } catch { $("#copiado").textContent = t; } };
 // El currículum se lee aquí mismo, en el navegador.
 $("#leer").onclick = () => { const t = $("#cv").value; if (t.trim().length < 20) return $("#leido").textContent = "Pega primero el texto.";

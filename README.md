@@ -17,6 +17,10 @@ En la página eliges rama, trabajo y habilidades. Las opciones salen de los prop
 
 Debajo salen enlaces a Google, InfoJobs, LinkedIn, Indeed, Adzuna, Talent.com y Jooble con tu misma búsqueda ya hecha.
 
+### Prácticas
+
+El botón **Prácticas** enseña solo becas, prácticas y contratos formativos, con la lista de empresas que las ofrecen. Tiene su propia búsqueda, y si copias tu perfil desde ahí, los avisos serán solo de prácticas.
+
 ## De dónde salen las ofertas
 
 | Fuente | Qué trae |
