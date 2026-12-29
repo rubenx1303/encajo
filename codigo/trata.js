@@ -24,12 +24,14 @@ const lugar = s => { const m = limpia(s || "").match(/^(.*?)(?:, ?| ?\()(l'|el|l
 // Si el mínimo y el máximo no casan (uno al mes y otro al año, por ejemplo), mejor no enseñar sueldo.
 const normal = s => s && s[0] <= s[1] && s[1] <= s[0] * 4 ? s : null;
 function ficha(o, texto) {
-  const t = titulo(o.titulo), todo = t + ". " + texto, of = oficios(t), ramas = ramasDe(of), [si, plus] = pide(todo, ramas), x = llano(texto);
+  const t = titulo(o.titulo), todo = t + ". " + texto, of = oficios(t), ramas = ramasDe(of), [si, plus] = pide(todo, ramas), x = llano(texto), b = practicas(o.titulo, texto);
+  // En unas prácticas, o en un oficio que exige carrera, no haber encontrado el título no quiere decir que no lo pidan.
+  let a = o.a ?? anos(texto); if (!a && !si.length && (b || /terapeut|medic[oa]|enfermer|infermer|abogad|advocat|arquitect|psicolog|farmaceutic|ingenier|enginyer|maestr|mestre|profesor|professor|veterinari|odontolog|dentista|logoped|trabajador\S* social/.test(llano(t)))) a = null;
   return { q: new Set(x.match(/[a-z]{5,}/g) || []), t, o: of, h: sabe(todo, ramas), p: o.p || "", c: lugar(o.c), e: o.e || "", s: normal(o.s || sueldo(texto)),
     n: !o.s && /\d ?(€|euros?)( \S+){0,3} net[oa]s?\b|\bnet[oa]s?( \S+){0,3} \d[\d.,]+ ?(€|euro)/.test(x) ? 1 : 0,
-    a: o.a ?? anos(texto), si, plus, r: o.r ? 1 : 0, l: lengua(todo),
+    a, si, plus, r: o.r ? 1 : 0, l: lengua(todo),
     j: /jornada (laboral )?(a tiempo )?parcial|media jornada|tiempo parcial|temps parcial|\b(1\d|2\d) horas semanales/i.test(texto) ? "Media jornada" : /jornada (laboral )?(a tiempo )?completa|tiempo completo/i.test(texto) ? "Jornada completa" : "",
-    d: extracto(texto), b: practicas(o.titulo, texto), z: plazo(texto, o.m || o.f), m: o.m || o.f, f: o.f, w: o.w, u: o.u }; }
+    d: extracto(texto), b, z: plazo(texto, o.m || o.f), m: o.m || o.f, f: o.f, w: o.w, u: o.u }; }
 const CIUDAD = { Bilbao: "Bizkaia", Malaga: "Málaga" }, ESP = /spain|españa|madrid|barcelona|valencia|sevilla|m[áa]laga|bilbao|zaragoza/i;
 const deEmpresa = (empresa, titulo, sitio, texto, fecha, u, modo = "") => { if (!ESP.test(sitio)) return null; const c = (sitio.match(/Madrid|Barcelona|Valencia|Sevilla|M[áa]laga|Bilbao|Zaragoza/) || [""])[0], p = CIUDAD[c] || c, r = /remote/i.test(modo + " " + sitio); return p || r ? ficha({ titulo, p, e: empresa, r, f: dia(fecha), w: "la web de la empresa", u }, parrafos(texto)) : null; };
 // La provincia sale del nombre si es una capital; si no, de las dos primeras cifras del código postal, del pueblo o del nombre de la sede.
