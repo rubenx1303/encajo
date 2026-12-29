@@ -1,31 +1,56 @@
 name: diario
 on:
+  schedule:
+    - cron: "23 5 * * *" # 6:23 en invierno y 7:23 en verano; GitHub puede tardar un rato en empezar
   workflow_dispatch:
+    inputs:
+      prueba:
+        description: Mandarme ahora un aviso de prueba
+        type: boolean
+        default: false
 permissions:
   contents: write
+  pages: write
+  id-token: write
 concurrency: diario
 jobs:
-  n8n:
+  ofertas:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Recuperar lo de ayer
+        run: |
+          mkdir -p datos
+          if git fetch -q --depth 1 origin datos; then git archive FETCH_HEAD | tar -x -C datos; else echo "Es la primera vez"; fi
+      - name: Preparar el perfil y los avisos
+        run: node codigo/ajustes.mjs
+        env:
+          PERFIL: ${{ secrets.PERFIL }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
+          CORREO_USUARIO: ${{ secrets.CORREO_USUARIO }}
+          CORREO_CLAVE: ${{ secrets.CORREO_CLAVE }}
+          CORREO_PARA: ${{ secrets.CORREO_PARA }}
+          CORREO_SERVIDOR: ${{ secrets.CORREO_SERVIDOR }}
+          CORREO_PUERTO: ${{ secrets.CORREO_PUERTO }}
+          PRUEBA: ${{ inputs.prueba }}
       - name: Ejecutar el flujo de n8n
-        run: |
-          mkdir -p casa && sudo chown -R 1000:1000 casa datos
-          docker run --rm --entrypoint sh \
-            -e N8N_DIAGNOSTICS_ENABLED=false -e N8N_VERSION_NOTIFICATIONS_ENABLED=false \
-            -v "$PWD/casa:/home/node/.n8n" -v "$PWD/datos:/home/node/.n8n-files" -v "$PWD/n8n:/flujos:ro" \
-            docker.n8n.io/n8nio/n8n:2.50.21 -c 'n8n import:workflow --input=/flujos/encajo.json && n8n execute --id=encajoDiario00001 > /home/node/.n8n/salida.txt 2>&1; echo "codigo $?"; tail -c 1500 /home/node/.n8n/salida.txt'
-          sudo chown -R "$USER" casa datos
+        run: sh codigo/ejecuta.sh
       - name: Comprobar el resultado
+        run: node codigo/comprueba.mjs
+      - name: Guardar los datos en su rama
         run: |
-          test -n "$(find datos/vistas.json -mmin -10)"
-          jq '{murcia, eures, conocidas, nuevas, ejemplo}' datos/vistas.json
-          jq -e '.murcia > 0 and .eures > 0' datos/vistas.json
-      - name: Guardar lo ya visto
-        run: |
-          git config user.name rubenx1303
-          git config user.email 266533211+rubenx1303@users.noreply.github.com
-          git add datos
-          git diff --cached --quiet || { git commit -qm "Ofertas vistas hoy"; git push -q; }
+          cd datos && rm -rf .git && git init -q -b datos
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ofertas.json vistas.json resumen.json && git commit -qm "Ofertas del $(date +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" datos
+      - name: Preparar la página
+        if: ${{ !github.event.repository.private }}
+        run: cp datos/ofertas.json web/
+      - uses: actions/upload-pages-artifact@v3
+        if: ${{ !github.event.repository.private }}
+        with: { path: web }
+      - uses: actions/deploy-pages@v4
+        if: ${{ !github.event.repository.private }}

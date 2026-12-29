@@ -1,2 +1,7 @@
 casa/
+datos/
+privado/
 node_modules/
+web/ofertas.json
+recibido.jsonl
+esperadas.json

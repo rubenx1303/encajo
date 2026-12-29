@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Encajo: ofertas de trabajo que van contigo</title>
+<meta name="description" content="Ofertas de trabajo de toda España, por ramas y habilidades. Marca lo que tienes y mira en cuáles encajas.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%235b1f55'/%3E%3Cpath d='M7 7h18v6H13v2h9v5h-9v2h12v5H7z' fill='%23ff7a59'/%3E%3C/svg%3E">
+<link rel="preload" href="titular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="texto.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="estilo.css"></head><body>
+<header class="alto"><div class="ancho"><p class="marca">Encajo</p><h1>Encuentra trabajo sin leer cien anuncios</h1>
+ <form class="busca" id="busca"><div><label for="de">¿De qué?</label><input id="de" list="todos" autocomplete="off" placeholder="Escribe un trabajo o elige abajo"><datalist id="todos"></datalist></div><div><label for="donde">¿Dónde?</label><select id="donde"></select></div><div><label for="sueldo">¿Desde qué sueldo?</label><select id="sueldo"></select></div><button>Buscar</button></form>
+ <p class="bajo"><label><input type="checkbox" id="lado"> Buscar también en las provincias de al lado</label></p></div></header>
+<section class="tablero" aria-label="Elegir trabajo"><div class="ancho">
+ <div class="ramas"><h2>Elige una rama</h2><label class="oculto" for="rama">Rama</label><select id="rama"></select><div class="fila" id="ramas"></div></div>
+ <div class="dentro" id="dentro" hidden><div><h3 id="tt"></h3><div class="fila" id="trabajos"></div></div><div id="cajaSabe"><h3>¿Qué sabes hacer?</h3><div class="fila" id="sabe"></div></div></div></div></section>
+<main class="ancho dos"><aside>
+ <h2>Lo que tengo</h2><p id="ayuda"></p><div class="fila" id="tengo"></div>
+ <div><label for="anos"><b>Mi experiencia</b></label><select id="anos"><option value="0">Sin experiencia</option><option value="1">Hasta 1 año</option><option value="3">De 1 a 3 años</option><option value="99">Más de 3 años</option></select></div>
+ <div><details><summary>Usar mi currículum</summary><label class="oculto" for="cv">Texto de tu currículum</label><textarea id="cv" placeholder="Pega aquí el texto"></textarea><button class="lleno" type="button" id="leer">Leerlo</button><p id="leido" role="status"></p><p>No sale de tu ordenador.</p></details></div>
+ <div><b>Ver también</b><label><input type="checkbox" id="remoto"> En remoto</label><label><input type="checkbox" id="media"> Media jornada</label><label><input type="checkbox" id="catalan"> Anuncios en catalán</label><label><input type="checkbox" id="ingles"> Anuncios en inglés u otro idioma</label></div>
+ <div><details><summary>Recibir avisos cada mañana</summary><p>Encajo puede avisarte por Telegram y por correo. Necesitas tu propia copia del proyecto, que es gratis: las instrucciones están en GitHub.</p><button class="lleno" type="button" id="copiar">Copiar mi perfil</button><p id="copiado" role="status"></p></details></div>
+ <p><button type="button" class="borrar" id="borrar">Borrar todo y empezar</button></p></aside>
+ <section><div class="cab"><h2 id="total" aria-live="polite"></h2><p class="orden"><label for="orden">Primero</label><select id="orden"><option value="encaje">las que mejor encajan</option><option value="sueldo">las que más pagan</option><option value="fecha">las más nuevas</option></select></p></div><p class="guia" id="guia"></p><div id="lista"></div><button class="mas" id="mas" hidden>Ver más</button></section></main>
+<footer><div class="ancho" id="pie"></div></footer>
+<script type="module" src="pagina.js"></script></body></html>

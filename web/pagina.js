@@ -1,0 +1,64 @@
+import { RAMAS, RAMA_DE } from "./ramas.js";
+import { HABILIDADES } from "./habilidades.js";
+import { PIDE, llano, sinBarra, oficios, ramasDe, pide, sabe, anos } from "./lee.js";
+import { PERFIL, OTROS, alLado, tiene, faltan, claro, encaja, ramas, entiende, alcance, delTrabajo, busca, tiempo, dinero } from "./encaja.js";
+const $ = s => document.querySelector(s), el = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h.flat().filter(x => x != null && x !== "")); return e; };
+const num = n => n.toLocaleString("es-ES", { useGrouping: "always" }), MES = "ene feb mar abr may jun jul ago sep oct nov dic".split(" "), dia = f => `${+f.slice(8)} ${MES[f.slice(5, 7) - 1]}`;
+const EJEMPLO = { rama: "Hostelería y turismo", donde: "Salamanca" };
+let O = [], p = { ...PERFIL, ...EJEMPLO }, ver = 12, todo = {};
+try { const g = JSON.parse(localStorage.getItem("encajo")); if (g) p = { ...PERFIL, ...g }; } catch {}
+const guarda = () => { try { localStorage.setItem("encajo", JSON.stringify(p)); } catch {} };
+const cambia = (l, x) => l.includes(x) ? l.filter(y => y !== x) : [...l, x], junta = (L, f) => { const c = {}; for (const o of L) for (const x of f(o)) c[x] = (c[x] || 0) + 1; return c; };
+const boton = (texto, n, puesto, al, clase = "op") => el("button", { type: "button", className: clase, ariaPressed: String(puesto), onclick: al }, texto, n == null ? "" : el("span", { textContent: num(n) }));
+const nombre = r => r.split(" | ").map((x, i) => i ? x.replace(/^Título/, "título") : x).join(" o ");
+function ponRama(r) { p.rama = p.rama === r ? "" : r; p.trabajos = []; p.sabe = []; p.palabra = ""; todo = {}; $("#de").value = ""; nuevo(); }
+const chip = r => el("button", { type: "button", className: "chip", textContent: nombre(r), ariaPressed: String(tiene(r, p)), title: tiene(r, p) ? "Lo tienes. Toca para quitarlo" : "Toca si lo tienes", onclick: () => { p.tengo = tiene(r, p) ? p.tengo.filter(x => tiene(r, { tengo: p.tengo.filter(y => y !== x) }) && !r.split(" | ").includes(x)) : [...p.tengo, r.split(" | ")[0]]; pinta(); } });
+
+// Las opciones salen de los anuncios que hay en la zona elegida, con cuántos tiene cada una.
+function pintaTablero(A) {
+  const cR = junta(A, ramas), R = [...Object.keys(RAMAS), OTROS]; $("#ramas").replaceChildren(...R.filter(r => cR[r] || r === p.rama).map(r => boton(r, cR[r] || 0, r === p.rama, () => ponRama(r))));
+  $("#rama").replaceChildren(el("option", { value: "", textContent: "Todas las ramas" }), ...R.filter(r => cR[r] || r === p.rama).map(r => el("option", { value: r, textContent: `${r} (${num(cR[r] || 0)})` }))); $("#rama").value = p.rama;
+  $("#dentro").hidden = !p.rama || p.rama === OTROS; if ($("#dentro").hidden) return;
+  const enRama = A.filter(o => ramas(o).includes(p.rama)), cT = junta(enRama, o => o.o), cS = junta(delTrabajo(A, p), o => o.h);
+  $("#tt").textContent = `Trabajos de ${p.rama.charAt(0).toLowerCase() + p.rama.slice(1)}`;
+  $("#trabajos").replaceChildren(...Object.keys(RAMAS[p.rama]).filter(n => cT[n] || p.trabajos.includes(n)).sort((a, b) => (cT[b] || 0) - (cT[a] || 0)).map(n => boton(n, cT[n] || 0, p.trabajos.includes(n), () => { p.trabajos = cambia(p.trabajos, n); p.palabra = ""; $("#de").value = ""; nuevo(); })));
+  const S = Object.keys(HABILIDADES[p.rama].sabe).filter(n => cS[n] || p.sabe.includes(n)).sort((a, b) => p.sabe.includes(b) - p.sabe.includes(a) || (cS[b] || 0) - (cS[a] || 0)), V = todo.sabe ? S : S.slice(0, 12);
+  $("#cajaSabe").hidden = !S.length; $("#sabe").replaceChildren(...V.map(n => boton(n, cS[n] || 0, p.sabe.includes(n), () => { p.sabe = cambia(p.sabe, n); nuevo(); }, "op sabe")), ...(S.length > 12 ? [el("button", { type: "button", className: "otras", textContent: todo.sabe ? "Ver menos" : `Ver ${S.length - 12} más`, onclick: () => { todo.sabe = !todo.sabe; pinta(); } })] : [])); }
+
+function ficha(o) { const mal = (o.a ?? 0) > p.anos, donde = o.r && !o.p ? "En remoto" : (o.c && llano(o.c) !== llano(o.p) ? `${o.c}, ${o.p}` : o.p) + (o.r ? ", en remoto" : ""), si = encaja(o, p), H = [...o.h].sort((a, b) => p.sabe.includes(b) - p.sabe.includes(a)).slice(0, 6);
+  return el("article", { className: "oferta" + (si ? " bien" : "") }, el("h4", {}, el("a", { href: o.u, target: "_blank", rel: "noopener", textContent: o.t })), el("p", { className: "sitio", textContent: donde + (o.e ? `. ${o.e}` : "") }),
+    o.s ? el("p", { className: "paga" }, dinero(o), " ", el("span", { textContent: o.n ? "netos al mes" : "al mes" })) : el("p", { className: "paga no", textContent: "No dice el sueldo" }),
+    el("div", { className: "piden" }, si ? el("span", { className: "sello", textContent: "Parece que encajas" }) : "", el("span", { className: "t", textContent: claro(o) ? "Piden:" : "Mira en el anuncio qué piden." }), o.si.map(chip), o.a ? el("span", { className: "chip fijo" + (mal ? "" : " bueno"), textContent: `${tiempo(o.a)} de experiencia` }) : o.a === 0 && !o.si.length ? el("span", { className: "t", textContent: "nada, ni experiencia" }) : ""),
+    H.length ? el("p", { className: "va" }, "Va de: ", H.flatMap((h, i) => [i ? ", " : "", el(p.sabe.includes(h) ? "b" : "span", { textContent: i ? h.charAt(0).toLowerCase() + h.slice(1) : h })])) : "",
+    el("p", { className: "pie", textContent: [o.j, o.plus.length ? `Valoran ${o.plus.map(nombre).join(", ").toLowerCase()}` : "", `${dia(o.f)}, ${o.w}`].filter(Boolean).join(". ") })); }
+
+const nuevo = () => { ver = 12; pinta(); };
+function pinta() { guarda();
+  const A = alcance(O, p), L = busca(O, p, $("#orden").value), lado = p.lado ? alLado(p.donde) : [], fuera = busca(O, { ...p, catalan: true, ingles: true }).length - L.length, n = L.filter(o => encaja(o, p)).length;
+  pintaTablero(A); $("#total").textContent = L.length ? `${num(L.length)} ${L.length === 1 ? "oferta" : "ofertas"}` : "No hay ofertas así";
+  const resto = L.length ? 0 : busca(O, { ...p, donde: "", sueldo: 0 }).length;
+  $("#guia").replaceChildren(...(L.length ? [p.donde ? `${num(L.filter(o => o.p === p.donde).length)} en ${p.donde}${lado.length ? ` y ${num(L.filter(o => lado.includes(o.p)).length)} al lado` : ""}. ` : "", el("b", { textContent: n ? `Parece que encajas en ${num(n)}. ` : "Aún no encajas en ninguna. " }), p.trabajos.length && p.palabra ? `Primero salen las que llevan «${p.palabra}» en el título.` : "Toca en los anuncios lo que tengas y se ordenan solos."] : [resto ? `Con esto mismo hay ${num(resto)} en toda España. Prueba otra provincia, menos sueldo o quita alguna habilidad.` : "Prueba con otra palabra o elige una rama."]), fuera > 0 ? ` Hay ${num(fuera)} más en catalán, inglés u otro idioma: actívalas en «Ver también».` : "");
+  let antes = -1; const orden = $("#orden").value === "encaje", TIT = [`En ${p.donde}`, "En las provincias de al lado", "En remoto, desde cualquier sitio"];
+  $("#lista").replaceChildren(...L.slice(0, ver).flatMap(o => { const c = !p.donde || o.p === p.donde ? 0 : o.p ? 1 : 2, t = p.donde && orden && c !== antes ? [el("h3", { className: "grupo", textContent: TIT[c] })] : []; antes = c; return [...t, ficha(o)]; })); $("#mas").hidden = L.length <= ver;
+  const c = junta(L, o => o.si.filter(r => !tiene(r, p)).map(r => r.split(" | ")[0])), top = Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, Math.max(4, 9 - p.tengo.length));
+  $("#ayuda").textContent = p.tengo.length ? "En verde, lo tuyo. Toca para quitar o añadir." : top.length ? "Toca lo que tengas. Es lo que más piden en estas ofertas." : "Elige un trabajo y saldrá lo que más piden."; $("#tengo").replaceChildren(...[...p.tengo, ...top].map(chip)); }
+
+function rellena() { for (const k of ["donde", "sueldo", "anos"]) $("#" + k).value = p[k]; for (const k of ["lado", "remoto", "media", "catalan", "ingles"]) $("#" + k).checked = p[k]; $("#de").value = p.palabra; }
+$("#busca").onsubmit = e => { e.preventDefault(); const t = $("#de").value.trim(); if (t) { const x = entiende(t); if (x.rama !== p.rama) p.sabe = []; Object.assign(p, x); if (!x.palabra) $("#de").value = ""; } else if (p.palabra) p.palabra = ""; nuevo(); };
+$("#de").onchange = () => { const t = $("#de").value; if (RAMA_DE[t] || RAMAS[t]) $("#busca").requestSubmit(); }; $("#rama").onchange = () => { p.rama = ""; ponRama($("#rama").value); };
+for (const k of ["donde", "sueldo", "anos"]) $("#" + k).onchange = () => { p[k] = k === "donde" ? $("#donde").value : +$("#" + k).value; nuevo(); };
+for (const k of ["lado", "remoto", "media", "catalan", "ingles"]) $("#" + k).onchange = () => { p[k] = $("#" + k).checked; nuevo(); };
+$("#orden").onchange = nuevo; $("#mas").onclick = () => { ver += 20; pinta(); }; $("#borrar").onclick = () => { p = { ...PERFIL }; $("#cv").value = $("#leido").textContent = ""; rellena(); nuevo(); scrollTo(0, 0); };
+$("#copiar").onclick = async () => { const t = JSON.stringify(p); try { await navigator.clipboard.writeText(t); $("#copiado").textContent = "Copiado. Pégalo en tu copia del proyecto, como dicen las instrucciones."; } catch { $("#copiado").textContent = t; } };
+// El currículum se lee aquí mismo, en el navegador.
+$("#leer").onclick = () => { const t = $("#cv").value; if (t.trim().length < 20) return $("#leido").textContent = "Pega primero el texto.";
+  const frases = t.split(/[\n.;,]+/), c = junta(frases, f => oficios(f)), o = Object.keys(c).sort((a, b) => c[b] - c[a])[0], rama = o ? RAMA_DE[o] : "", [a, b] = pide(t, rama ? [rama] : []), n = anos(t), pr = [...$("#donde").options].map(x => x.value).filter(Boolean).find(x => new RegExp(`\\b${llano(x)}\\b`).test(llano(t)));
+  p.tengo = [...new Set([...a, ...b].flatMap(r => r.split(" | ")))]; if (o) Object.assign(p, { rama, trabajos: [o], palabra: "", sabe: sabe(t, [rama]) }); if (pr) p.donde = pr; if (n != null) p.anos = n === 0 ? 0 : n <= 1 ? 1 : n <= 3 ? 3 : 99;
+  rellena(); nuevo(); $("#leido").textContent = "Hecho. Revisa que esté bien: " + ([o, pr, n ? tiempo(n) : "", ...p.tengo, ...p.sabe].filter(Boolean).join(", ") || "no he reconocido nada") + "."; };
+
+try { O = await (await fetch("ofertas.json")).json(); } catch { $("#total").textContent = "No se han podido cargar las ofertas"; $("#guia").textContent = "Vuelve a cargar la página en un rato."; throw new Error("sin ofertas"); }
+$("#todos").append(...[...Object.keys(RAMA_DE), ...Object.keys(RAMAS)].filter((x, i, l) => l.indexOf(x) === i).map(value => el("option", { value })));
+$("#donde").append(el("option", { value: "", textContent: "Toda España" }), ...[...new Set(O.map(o => o.p))].filter(Boolean).sort((a, b) => a.localeCompare(b, "es")).map(x => el("option", { value: x, textContent: x })));
+$("#sueldo").append(el("option", { value: 0, textContent: "Me da igual" }), ...[1200, 1300, 1400, 1500, 1700, 2000, 2500, 3000, 4000].map(n => el("option", { value: n, textContent: `${num(n)} € al mes` })));
+const W = [...new Set(O.map(o => o.w))].filter(w => w !== "la web de la empresa"); $("#pie").textContent = `${num(O.length)} ofertas de los últimos 60 días. La más reciente es del ${dia(O[0].f)}. Fuentes: ${W.join(", ")} y webs de empresas. Origen de EURES: Autoridad Laboral Europea. Los sueldos anuales se reparten en 12 meses. Lo que piden se saca leyendo cada anuncio y puede fallar: comprueba siempre la oferta original.`;
+rellena(); pinta();

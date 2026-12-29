@@ -1,0 +1,38 @@
+name: pruebas
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  codigo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test pruebas/prueba.mjs
+      - run: node codigo/montar.mjs comprueba
+  avisos:
+    needs: codigo
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PERFIL: '{"rama":"Limpieza","donde":"Madrid","tengo":["Carné B"],"anos":3}'
+      TELEGRAM_TOKEN: "1:inventado"
+      TELEGRAM_CHAT: "1"
+      TELEGRAM_URL: http://127.0.0.1:8099
+      CORREO_USUARIO: prueba@ejemplo.es
+      CORREO_CLAVE: inventada
+      CORREO_SERVIDOR: 127.0.0.1
+      CORREO_PUERTO: "1025"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Telegram y correo de mentira
+        run: |
+          nohup node pruebas/telegram_falso.mjs > /dev/null 2>&1 &
+          docker run -d --network host -e MP_SMTP_AUTH_ACCEPT_ANY=1 -e MP_SMTP_AUTH_ALLOW_INSECURE=1 axllent/mailpit
+      - name: Primer día
+        run: node codigo/ajustes.mjs && sh codigo/ejecuta.sh && node codigo/comprueba.mjs && node pruebas/mira_avisos.mjs saludo
+      - name: Al día siguiente, con tres ofertas sin ver
+        run: node pruebas/olvida.mjs && node codigo/ajustes.mjs && sh codigo/ejecuta.sh && node codigo/comprueba.mjs && node pruebas/mira_avisos.mjs nuevas
