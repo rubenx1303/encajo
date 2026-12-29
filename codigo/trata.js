@@ -41,7 +41,7 @@ const EXACTO = new Map([...[...PROVINCIAS].map(p => [llano(p), p]), ...Object.en
 const clave = s => llano(s).replace(/[^a-z0-9]+/g, "-"), NOMBRE = { ...Object.fromEntries([...PROVINCIAS].map(p => [clave(p), [p, p]])), ...Object.fromEntries(Object.entries(OTRO).map(([n, p]) => [clave(n), [p, ""]])) };
 for (const l of PUEBLOS.split("\n")) { const [p, x] = l.split(":"); for (const c of x.split(",")) NOMBRE[clave(c)] ??= [p, c]; }
 for (const c of ["Mérida:Badajoz", "Linares:Jaén", "Lucena:Córdoba", "Cartagena:Murcia", "Rubí:Barcelona", "Pinto:Madrid", "Valls:Tarragona", "Tarifa:Cádiz", "Vic:Barcelona", "Durango:Bizkaia", "Sant Boi de Llobregat:Barcelona", "Ribarroja de Túria:Valencia", "Arnao:Asturias"]) { const [n, p] = c.split(":"); NOMBRE[clave(n)] = [p, n]; }
-const SITIO = new RegExp(`(?<=^|-)(?<!castilla-y-|arturo-|banco-|calle-|avenida-|barrio-)(${Object.keys(NOMBRE).sort((a, b) => b.length - a.length).join("|")})(?=-|$)`, "g"), donde = s => { const L = [...clave(s).matchAll(SITIO)], m = L.at(-1), a = L.at(-2); if (!m) return null; const [p, c] = NOMBRE[m[1]];
+const SITIO = new RegExp(`(?<=^|-)(?<!castilla-y-|arturo-|banco-|calle-|avenida-|barrio-)(${Object.keys(NOMBRE).sort((a, b) => b.length - a.length).join("|")})(?=-|$)(?!-de-las-fuentes)`, "g"), donde = s => { const L = [...clave(s).matchAll(SITIO)], m = L.at(-1), a = L.at(-2); if (!m) return null; const [p, c] = NOMBRE[m[1]];
   // «Terrassa, Barcelona»: cuenta el pueblo.
   return a && (!c || c === p) && NOMBRE[a[1]][0] === p && NOMBRE[a[1]][1] && NOMBRE[a[1]][1] !== p && m.index - a.index - a[1].length < 5 ? [p, NOMBRE[a[1]][1], a.index] : [p, c, m.index]; };
 const provincia = (cp, pueblo, nombre, sitios) => { if (EXACTO.has(llano(pueblo))) return EXACTO.get(llano(pueblo)); const z = cp.trim().match(/^(\d\d)\d{3}$/); return z && CP[z[1] - 1] || sitios.get(llano(pueblo)) || (NOMBRES.find(([r]) => r.test(llano(pueblo))) || NOMBRES.find(([r]) => r.test(llano(nombre))) || [])[1] || donde(pueblo)?.[0] || donde(nombre)?.[0] || ""; };
@@ -93,5 +93,8 @@ export function trata(fuentes, hoy = Date.now()) {
     const c = llano(o.t).replace(/\W/g, "") + "|" + o.p, l = G.get(c) || [];
     if (l.some(x => (x.w !== o.w || x.e === o.e && x.c === o.c) && igual(x.q, o.q))) return false;
     v.add(o.u); l.push(o); G.set(c, l); return true; });
+  // El mismo puesto anunciado en varias provincias, y el título dice cuál es: se queda la de ese sitio.
+  const suyo = o => { const s = new Set([...clave(o.t).matchAll(SITIO)].map(m => NOMBRE[m[1]][0])); return s.size === 1 ? [...s][0] : ""; }, puesto = o => o.e + "|" + llano(o.t), empresa = o => o.e && o.w === "la web de la empresa";
+  const alli = new Set(ofertas.filter(o => empresa(o) && o.p && o.p === suyo(o)).map(puesto)), sinCopias = ofertas.filter(o => !empresa(o) || !o.p || !alli.has(puesto(o)) || o.p === suyo(o));
   for (const o of O) { delete o.q; delete o.m; for (const k of ["d", "z", "b"]) if (!o[k]) delete o[k]; }
-  return { ofertas, cuenta, fallos }; }
+  return { ofertas: sinCopias, cuenta, fallos }; }
