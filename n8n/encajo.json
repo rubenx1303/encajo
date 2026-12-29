@@ -207,7 +207,7 @@
      0
     ],
     "parameters": {
-     "jsCode": "let l = []; try { l = JSON.parse($input.first().json.texto); } catch {}\nreturn l.map(o => ({ json: { url: o.enlace_al_contenido } }));"
+     "jsCode": "let l = []; try { l = JSON.parse($input.first().json.texto); } catch {}\nreturn l.filter(o => Date.now() - new Date(o.fecha_publicacion) < 61 * 864e5).map(o => ({ json: { url: o.enlace_al_contenido } }));"
     },
     "alwaysOutputData": true
    },
@@ -221,7 +221,6 @@
      0
     ],
     "parameters": {
-     "method": "HEAD",
      "url": "={{ $json.url }}",
      "sendHeaders": true,
      "headerParameters": {
