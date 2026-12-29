@@ -44,13 +44,18 @@ jobs:
           cd datos && rm -rf .git && git init -q -b datos
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ofertas.json vistas.json resumen.json && git commit -qm "Ofertas del $(date +%F)"
+          git add ofertas.json vistas.json resumen.json plazos.json && git commit -qm "Ofertas del $(date +%F)"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" datos
+      - name: Mirar si la página está activada en Settings → Pages
+        id: web
+        run: echo "activada=$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_pages)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Preparar la página
-        if: ${{ !github.event.repository.private }}
+        if: steps.web.outputs.activada == 'true'
         run: cp datos/ofertas.json web/
       - uses: actions/upload-pages-artifact@v4
-        if: ${{ !github.event.repository.private }}
+        if: steps.web.outputs.activada == 'true'
         with: { path: web }
       - uses: actions/deploy-pages@v4
-        if: ${{ !github.event.repository.private }}
+        if: steps.web.outputs.activada == 'true'
