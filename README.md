@@ -45,6 +45,8 @@ Cada mañana se piden otra vez todas las listas: lo que ya no está, desaparece.
 
 Con EURES no es seguro del todo. El 29 de diciembre de 2026 se comprobaron 40 una a una y 7 ya estaban cerradas en la oficina de empleo, aunque EURES las seguía enseñando.
 
+Con las webs hechas con Viterbit tampoco. Su índice puede nombrar ofertas que ya no admiten inscripciones, y sus páginas no se dejan leer por programas, así que Encajo no puede comprobarlo. Ese mismo día, en cuatro de esas webs, 9 de 465 ya no salían en su portada. Por eso esas tarjetas piden mirar si la oferta sigue abierta, y su fecha es la del último cambio, no la de publicación.
+
 ## Recibir tus avisos
 
 Necesitas tu propia copia, porque los avisos usan tu bot y tu correo.

@@ -26,7 +26,7 @@ const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(
 const enlace = u => /^https?:\/\//.test(u) ? esc(u) : "";
 const nombre = r => r.split(" | ").join(" o ");
 function lineas(o, p) { const donde = !o.p ? o.r ? "En remoto" : "El anuncio dice dónde" : (o.c && o.c !== o.p ? `${o.c}, ${o.p}` : o.p) + (o.r ? ", en remoto" : ""), pide = [...o.si.map(nombre), o.a ? `${tiempo(o.a)} de experiencia` : ""].filter(Boolean);
-  return [donde + (o.e ? `. ${o.e}` : ""), o.s ? `${dinero(o)} ${o.n ? "netos " : ""}al mes` : "No dice el sueldo", encaja(o, p) ? "Parece que encajas." + (pide.length ? ` Piden: ${pide.join(", ")}` : " No piden experiencia") : "Mira en el anuncio qué piden"].map((x, i) => i === 1 && o.z ? `${x}. Plazo hasta el ${+o.z.slice(8)}/${+o.z.slice(5, 7)}` : x); }
+  return [donde + (o.e ? `. ${o.e}` : ""), o.s ? `${dinero(o)} ${o.n ? "netos " : ""}al mes` : "No dice el sueldo", encaja(o, p) ? "Parece que encajas." + (pide.length ? ` Piden: ${pide.join(", ")}` : " No piden experiencia") : o.v ? "Mira en el anuncio qué piden y si sigue abierta" : "Mira en el anuncio qué piden"].map((x, i) => i === 1 && o.z ? `${x}. Plazo hasta el ${+o.z.slice(8)}/${+o.z.slice(5, 7)}` : x); }
 
 export function escribe({ elegidas, total, saluda }, perfil) {
   if (!elegidas.length && !saluda) return null; const p = { ...PERFIL, ...perfil }, n = elegidas.length, L = elegidas.slice(0, MAX);
