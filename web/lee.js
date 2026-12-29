@@ -33,7 +33,7 @@ export function pide(t, ramas = []) { const x = llano(t), si = [], plus = [], L 
   if (ramas.includes("Transporte y reparto")) quita("Carné de camión"); if (q.some(n => /^Carné (C|D|de camión)/.test(n))) quita("Carné B"); if (hay("Carné C+E (tráiler)")) quita("Carné C");
   return [q, plus.filter(n => !q.some(y => y.split(" | ").includes(n)))]; }
 // Lo que se sabe hacer: solo con las palabras de su rama.
-export const sabe = (t, ramas) => { const x = llano(t).replace(/conveni\S* (colectiv|collectiu)[^.;]{0,500}/g, " "); // el convenio no dice qué se hace
+export const sabe = (t, ramas) => { const x = llano(t).replace(/conveni\S* (colectiv|collectiu)[^.;]{0,500}|\b(formaciones|certificaciones|acuerdos con)\b[^.;]{0,300}/g, " "); // ni el convenio ni los cursos que regalan dicen qué se hace
   return [...new Set(ramas.flatMap(r => Object.entries(HABILIDADES[r]?.sabe || {}).filter(([, e]) => e.test(x)).map(([n]) => n)))]; };
 export const ramasDe = o => [...new Set(o.map(n => RAMA_DE[n]))];
 export const oficios = t => trabajos(sinBarra(t));

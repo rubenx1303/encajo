@@ -25,12 +25,15 @@ function pintaTablero(A) {
   const S = Object.keys(HABILIDADES[p.rama].sabe).filter(n => cS[n] || p.sabe.includes(n)).sort((a, b) => p.sabe.includes(b) - p.sabe.includes(a) || (cS[b] || 0) - (cS[a] || 0)), V = todo.sabe ? S : S.slice(0, 12);
   $("#cajaSabe").hidden = !S.length; $("#sabe").replaceChildren(...V.map(n => boton(n, cS[n] || 0, p.sabe.includes(n), () => { p.sabe = cambia(p.sabe, n); nuevo(); }, "op sabe")), ...(S.length > 12 ? [el("button", { type: "button", className: "otras", textContent: todo.sabe ? "Ver menos" : `Ver ${S.length - 12} más`, onclick: () => { todo.sabe = !todo.sabe; pinta(); } })] : [])); }
 
+// En medio de una frase va en minúscula, salvo las siglas y los nombres propios.
+const PROPIO = /^(Python|Java|Go,|C#|Azure|Google|Spark|Databricks|Snowflake|Airflow|Kafka|Power BI|Docker|Terraform|Linux|Git$|Canva|Figma|Excel|Sage|AutoCAD|SolidWorks|Revit)/;
+const baja = s => /^\p{Lu}(\p{Lu}|\d|$)/u.test(s) || PROPIO.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);
 function ficha(o) { const mal = (o.a ?? 0) > p.anos, donde = o.r && !o.p ? "En remoto" : (o.c && llano(o.c) !== llano(o.p) ? `${o.c}, ${o.p}` : o.p) + (o.r ? ", en remoto" : ""), si = encaja(o, p), H = [...o.h].sort((a, b) => p.sabe.includes(b) - p.sabe.includes(a)).slice(0, 6);
   return el("article", { className: "oferta" + (si ? " bien" : "") }, el("h4", {}, el("a", { href: o.u, target: "_blank", rel: "noopener", textContent: o.t })), el("p", { className: "sitio", textContent: donde + (o.e ? `. ${o.e}` : "") }),
     o.s ? el("p", { className: "paga" }, dinero(o), " ", el("span", { textContent: o.n ? "netos al mes" : "al mes" })) : el("p", { className: "paga no", textContent: "No dice el sueldo" }),
     el("div", { className: "piden" }, si ? el("span", { className: "sello", textContent: "Parece que encajas" }) : "", el("span", { className: "t", textContent: claro(o) ? "Piden:" : "Mira en el anuncio qué piden." }), o.si.map(chip), o.a ? el("span", { className: "chip fijo" + (mal ? "" : " bueno"), textContent: `${tiempo(o.a)} de experiencia` }) : o.a === 0 && !o.si.length ? el("span", { className: "t", textContent: "nada, ni experiencia" }) : ""),
-    H.length ? el("p", { className: "va" }, "Va de: ", H.flatMap((h, i) => [i ? ", " : "", el(p.sabe.includes(h) ? "b" : "span", { textContent: i ? h.charAt(0).toLowerCase() + h.slice(1) : h })])) : "",
-    el("p", { className: "pie", textContent: [o.j, o.plus.length ? `Valoran ${o.plus.map(nombre).join(", ").toLowerCase()}` : "", `${dia(o.f)}, ${o.w}`].filter(Boolean).join(". ") })); }
+    H.length ? el("p", { className: "va" }, "Va de: ", H.flatMap((h, i) => [i ? ", " : "", el(p.sabe.includes(h) ? "b" : "span", { textContent: i ? baja(h) : h })])) : "",
+    el("p", { className: "pie", textContent: [o.j, o.plus.length ? `Valoran ${o.plus.map(r => baja(nombre(r))).join(", ")}` : "", `${dia(o.f)}, ${o.w}`].filter(Boolean).join(". ") })); }
 
 const nuevo = () => { ver = 12; pinta(); };
 function pinta() { guarda();
